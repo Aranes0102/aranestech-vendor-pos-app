@@ -4,11 +4,15 @@ import 'package:aranestech_vendor_pos/features/auth/presentation/auth_controller
 import 'package:aranestech_vendor_pos/features/credit/data/credit_repository.dart';
 import 'package:aranestech_vendor_pos/features/credit/domain/credit_models.dart';
 import 'package:aranestech_vendor_pos/features/home/presentation/home_shell.dart';
+import 'package:aranestech_vendor_pos/features/inventory/data/inventory_repository.dart';
+import 'package:aranestech_vendor_pos/features/inventory/domain/inventory_models.dart';
 import 'package:aranestech_vendor_pos/features/orders/domain/order_models.dart';
 import 'package:aranestech_vendor_pos/features/orders/presentation/orders_controller.dart';
 import 'package:aranestech_vendor_pos/features/products/data/products_repository.dart';
 import 'package:aranestech_vendor_pos/features/sales_wallet/data/sales_wallet_repository.dart';
 import 'package:aranestech_vendor_pos/features/sales_wallet/domain/sales_wallet_models.dart';
+import 'package:aranestech_vendor_pos/features/shifts/data/shifts_repository.dart';
+import 'package:aranestech_vendor_pos/features/shifts/domain/shifts_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,6 +66,31 @@ void main() {
         ),
         categoriesListProvider.overrideWith((ref) async => const []),
         productsListProvider.overrideWith((ref) async => const []),
+        inventoryOverviewProvider.overrideWith(
+          (ref) async => const InventoryOverview(
+            canManage: true,
+            lowStockCount: 1,
+            outOfStockCount: 0,
+            alertCount: 1,
+            trackedProducts: 2,
+            activeSupplies: 0,
+            products: [],
+            supplies: [],
+          ),
+        ),
+        myAttendanceProvider.overrideWith(
+          (ref) async => const MyAttendanceState(today: '2026-12-27'),
+        ),
+        myShiftTodayProvider.overrideWith(
+          (ref) async => const ShiftTodayOverview(
+            date: '2026-12-27',
+            nowTime: '08:00',
+            checklists: {'before': [], 'during': [], 'closing': []},
+            totalDone: 0,
+            totalItems: 0,
+            onDuty: false,
+          ),
+        ),
         vendorAnalyticsProvider.overrideWith(
           (ref) async => const VendorAnalytics(
             totalRevenue: 0,
@@ -101,7 +130,7 @@ void main() {
     );
   }
 
-  testWidgets('Owner sees 4 navigation tabs', (tester) async {
+  testWidgets('Owner sees 5 navigation tabs including More', (tester) async {
     await tester.pumpWidget(buildApp('admin'));
     await tester.pumpAndSettle();
 
@@ -109,15 +138,20 @@ void main() {
     expect(find.text('Sales'), findsOneWidget);
     expect(find.text('Utang'), findsOneWidget);
     expect(find.text('Products'), findsOneWidget);
+    expect(find.text('More'), findsOneWidget);
+    expect(find.text('Off Duty'), findsOneWidget);
   });
 
-  testWidgets('Staff sees only Orders and Utang tabs', (tester) async {
+  testWidgets('Staff sees Orders, Utang, Inventory, and Shifts only', (tester) async {
     await tester.pumpWidget(buildApp('staff'));
     await tester.pumpAndSettle();
 
     expect(find.text('Orders'), findsOneWidget);
     expect(find.text('Utang'), findsOneWidget);
+    expect(find.text('Inventory'), findsOneWidget);
+    expect(find.text('Shifts'), findsOneWidget);
     expect(find.text('Sales'), findsNothing);
     expect(find.text('Products'), findsNothing);
+    expect(find.text('More'), findsNothing);
   });
 }
