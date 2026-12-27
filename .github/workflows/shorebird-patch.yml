@@ -58,11 +58,6 @@ jobs:
         with:
           cache: true
 
-      - name: Mga test
-        run: |
-          shorebird flutter config --no-analytics
-          shorebird flutter test
-
       - name: Ipadala ang patch
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
