@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/json_parsers.dart';
 import '../data/products_repository.dart';
 import '../domain/product_models.dart';
+import 'product_image.dart';
 
 class ProductsScreen extends ConsumerStatefulWidget {
   const ProductsScreen({super.key});
@@ -116,7 +117,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   initialValue: catId,
                   decoration: const InputDecoration(labelText: 'Category'),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Walang Category')),
+                    const DropdownMenuItem(
+                      value: null,
+                      child: Text('Walang Category'),
+                    ),
                     for (final c in categories)
                       DropdownMenuItem(value: c.id, child: Text(c.name)),
                   ],
@@ -131,7 +135,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(labelText: 'Presyo (₱)'),
+                        decoration: const InputDecoration(
+                          labelText: 'Presyo (₱)',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -149,7 +155,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 TextField(
                   controller: stockCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Stock Quantity'),
+                  decoration: const InputDecoration(
+                    labelText: 'Stock Quantity',
+                  ),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -169,7 +177,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     final name = nameCtrl.text.trim();
                     final price = parseDouble(priceCtrl.text, fallback: -1);
                     if (name.isEmpty || price < 0) {
-                      _toast('Ilagay ang tamang pangalan at presyo.', error: true);
+                      _toast(
+                        'Ilagay ang tamang pangalan at presyo.',
+                        error: true,
+                      );
                       return;
                     }
                     try {
@@ -180,7 +191,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                           name: name,
                           price: price,
                           unitLabel: unitCtrl.text,
-                          stockQuantity: parseInt(stockCtrl.text, fallback: 100),
+                          stockQuantity: parseInt(
+                            stockCtrl.text,
+                            fallback: 100,
+                          ),
                           trackStock: trackStock,
                           isAvailable: isAvailable,
                         );
@@ -193,8 +207,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                             unitLabel: unitCtrl.text.trim().isEmpty
                                 ? 'pc'
                                 : unitCtrl.text.trim(),
-                            stockQuantity:
-                                parseInt(stockCtrl.text, fallback: existing.stockQuantity),
+                            stockQuantity: parseInt(
+                              stockCtrl.text,
+                              fallback: existing.stockQuantity,
+                            ),
                             trackStock: trackStock,
                             isAvailable: isAvailable,
                           ),
@@ -215,7 +231,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     );
     if (saved == true) {
       _refresh();
-      _toast(existing == null ? 'Naidagdag ang produkto.' : 'Na-update ang produkto.');
+      _toast(
+        existing == null
+            ? 'Naidagdag ang produkto.'
+            : 'Na-update ang produkto.',
+      );
     }
   }
 
@@ -235,7 +255,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               children: [
                 Expanded(
                   child: TextField(
-                    onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
+                    onChanged: (v) =>
+                        setState(() => _search = v.trim().toLowerCase()),
                     decoration: const InputDecoration(
                       hintText: 'Maghanap ng produkto...',
                       prefixIcon: Icon(Icons.search),
@@ -268,7 +289,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   child: FilterChip(
                     label: const Text('Lahat'),
                     selected: _selectedCategoryId == null,
-                    onSelected: (_) => setState(() => _selectedCategoryId = null),
+                    onSelected: (_) =>
+                        setState(() => _selectedCategoryId = null),
                   ),
                 ),
                 for (final c in categories)
@@ -277,7 +299,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     child: FilterChip(
                       label: Text(c.name),
                       selected: _selectedCategoryId == c.id,
-                      onSelected: (_) => setState(() => _selectedCategoryId = c.id),
+                      onSelected: (_) =>
+                          setState(() => _selectedCategoryId = c.id),
                     ),
                   ),
               ],
@@ -324,8 +347,22 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     return Card(
                       child: ListTile(
                         onTap: () => _showProductForm(categories, existing: p),
+                        contentPadding: const EdgeInsets.only(
+                          left: 10,
+                          right: 2,
+                        ),
+                        horizontalTitleGap: 10,
+                        leading: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: SizedBox.square(
+                            dimension: 44,
+                            child: ProductImage(p.imageUrl, cacheWidth: 160),
+                          ),
+                        ),
                         title: Text(
                           p.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             decoration: p.isAvailable
@@ -348,7 +385,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                                 try {
                                   await ref
                                       .read(productsRepositoryProvider)
-                                      .updateProduct(p.copyWith(isAvailable: val));
+                                      .updateProduct(
+                                        p.copyWith(isAvailable: val),
+                                      );
                                   _refresh();
                                 } catch (e) {
                                   _toast(extractApiError(e), error: true);
@@ -366,14 +405,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                                   context: context,
                                   builder: (dCtx) => AlertDialog(
                                     title: const Text('Burahin ang produkto?'),
-                                    content: Text('Sigurado ka bang buburahin si "${p.name}"?'),
+                                    content: Text(
+                                      'Sigurado ka bang buburahin si "${p.name}"?',
+                                    ),
                                     actions: [
                                       TextButton(
-                                        onPressed: () => Navigator.pop(dCtx, false),
+                                        onPressed: () =>
+                                            Navigator.pop(dCtx, false),
                                         child: const Text('Cancel'),
                                       ),
                                       FilledButton(
-                                        onPressed: () => Navigator.pop(dCtx, true),
+                                        onPressed: () =>
+                                            Navigator.pop(dCtx, true),
                                         style: FilledButton.styleFrom(
                                           backgroundColor: AppTheme.danger,
                                         ),

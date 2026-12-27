@@ -12,6 +12,7 @@ import '../../credit/domain/credit_models.dart';
 import '../../printing/printer_service.dart';
 import '../../products/data/products_repository.dart';
 import '../../products/domain/product_models.dart';
+import '../../products/presentation/product_image.dart';
 import '../data/orders_repository.dart';
 import '../domain/order_models.dart';
 import 'orders_controller.dart';
@@ -35,11 +36,7 @@ class _CartLine {
     if (productId != null) {
       return {'product_id': productId, 'quantity': quantity};
     }
-    return {
-      'custom_name': name,
-      'unit_price': unitPrice,
-      'quantity': quantity,
-    };
+    return {'custom_name': name, 'unit_price': unitPrice, 'quantity': quantity};
   }
 }
 
@@ -93,8 +90,9 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                 Expanded(
                   child: TextField(
                     controller: priceCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(labelText: 'Presyo (₱)'),
                   ),
                 ),
@@ -130,12 +128,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
     if (name.isEmpty || price < 0) return;
     setState(() {
       _cart.add(
-        _CartLine(
-          productId: null,
-          name: name,
-          unitPrice: price,
-          quantity: qty,
-        ),
+        _CartLine(productId: null, name: name, unitPrice: price, quantity: qty),
       );
     });
   }
@@ -225,9 +218,13 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                               }
                             });
                             setState(() {});
-                            if (_cart.isEmpty && ctx.mounted) Navigator.pop(ctx);
+                            if (_cart.isEmpty && ctx.mounted)
+                              Navigator.pop(ctx);
                           },
-                          icon: const Icon(Icons.remove_circle_outline, size: 19),
+                          icon: const Icon(
+                            Icons.remove_circle_outline,
+                            size: 19,
+                          ),
                         ),
                         Text(
                           '${_cart[i].quantity}',
@@ -271,7 +268,8 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                         ChoiceChip(
                           label: Text(pm.$2),
                           selected: paymentMethod == pm.$1,
-                          onSelected: (_) => setSheet(() => paymentMethod = pm.$1),
+                          onSelected: (_) =>
+                              setSheet(() => paymentMethod = pm.$1),
                         ),
                     ],
                   ),
@@ -279,8 +277,9 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                   if (paymentMethod == 'cash') ...[
                     TextField(
                       controller: cashCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       onChanged: (_) => setSheet(() {}),
                       decoration: const InputDecoration(
                         labelText: 'Halagang Iniabot (₱)',
@@ -300,7 +299,8 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                         for (final amt in const [50, 100, 200, 500, 1000])
                           ActionChip(
                             label: Text('₱$amt'),
-                            onPressed: () => setSheet(() => cashCtrl.text = '$amt'),
+                            onPressed: () =>
+                                setSheet(() => cashCtrl.text = '$amt'),
                           ),
                       ],
                     ),
@@ -430,7 +430,9 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                                 creditNewNameCtrl.text.trim().isEmpty) {
                               ScaffoldMessenger.of(ctx).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Pumili o maglagay ng pangalan ng suki.'),
+                                  content: Text(
+                                    'Pumili o maglagay ng pangalan ng suki.',
+                                  ),
                                   backgroundColor: AppTheme.danger,
                                 ),
                               );
@@ -441,7 +443,9 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                               final res = await ref
                                   .read(ordersRepositoryProvider)
                                   .createCounterOrder(
-                                    items: _cart.map((e) => e.toPayload()).toList(),
+                                    items: _cart
+                                        .map((e) => e.toPayload())
+                                        .toList(),
                                     customerName: customerCtrl.text,
                                     notes: notesCtrl.text,
                                     paymentMethod: paymentMethod,
@@ -458,7 +462,8 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                                         ? creditNewPhoneCtrl.text
                                         : null,
                                     paymentConfirmed: qrConfirmed,
-                                    markCompleted: paymentMethod == 'paymongo_qrph'
+                                    markCompleted:
+                                        paymentMethod == 'paymongo_qrph'
                                         ? false
                                         : markCompleted,
                                   );
@@ -643,7 +648,8 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
             child: TextField(
-              onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
+              onChanged: (v) =>
+                  setState(() => _search = v.trim().toLowerCase()),
               decoration: const InputDecoration(
                 hintText: 'Maghanap ng paninda...',
                 prefixIcon: Icon(Icons.search),
@@ -701,7 +707,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                     crossAxisCount: 2,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 1.55,
+                    childAspectRatio: 0.86,
                   ),
                   itemCount: available.length,
                   itemBuilder: (ctx, i) {
@@ -722,57 +728,65 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                       ),
                       child: InkWell(
                         onTap: () => _addProduct(p),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(child: ProductImage(p.imageUrl)),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(
-                                    child: Text(
-                                      p.name,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13.5,
-                                      ),
-                                    ),
-                                  ),
-                                  if (inCart > 0)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppTheme.primary,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        '$inCart',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          p.name,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 13.5,
+                                          ),
                                         ),
                                       ),
+                                      if (inCart > 0)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppTheme.primary,
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            '$inCart',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  Text(
+                                    formatPeso(p.price),
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppTheme.primaryDark,
                                     ),
+                                  ),
                                 ],
                               ),
-                              Text(
-                                formatPeso(p.price),
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppTheme.primaryDark,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     );

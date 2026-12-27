@@ -36,6 +36,7 @@ class PosProduct {
     this.lowStockThreshold = 10,
     this.trackStock = true,
     this.isAvailable = true,
+    this.imageUrl = '',
   });
 
   final int id;
@@ -49,6 +50,7 @@ class PosProduct {
   final int lowStockThreshold;
   final bool trackStock;
   final bool isAvailable;
+  final String imageUrl;
 
   PosProduct copyWith({
     int? categoryId,
@@ -71,6 +73,7 @@ class PosProduct {
       lowStockThreshold: lowStockThreshold,
       trackStock: trackStock ?? this.trackStock,
       isAvailable: isAvailable ?? this.isAvailable,
+      imageUrl: imageUrl,
     );
   }
 
@@ -88,6 +91,7 @@ class PosProduct {
       lowStockThreshold: parseInt(json['low_stock_threshold'], fallback: 10),
       trackStock: parseBool(json['track_stock'], fallback: true),
       isAvailable: parseBool(json['is_available'], fallback: true),
+      imageUrl: (json['image_url'] ?? '').toString(),
     );
   }
 }
