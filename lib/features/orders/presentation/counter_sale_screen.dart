@@ -201,6 +201,8 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                   for (var i = 0; i < _cart.length; i++)
                     Row(
                       children: [
+                        ProductThumb(_cart[i].productId, size: 36),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             _cart[i].name,

@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/json_parsers.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../printing/printer_service.dart';
+import '../../products/presentation/product_image.dart';
 import '../data/orders_repository.dart';
 import '../domain/order_models.dart';
 import 'orders_controller.dart';
@@ -401,11 +402,22 @@ class _BoardCardState extends ConsumerState<_BoardCard> {
                 const SizedBox(height: 6),
                 // Two item lines at most, so the three rows fit on a phone.
                 for (final item in o.items.take(o.items.length > 2 ? 1 : 2))
-                  Text(
-                    '${item.quantity}x ${item.productName}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(
+                      children: [
+                        ProductThumb(item.productId, size: 34),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${item.quantity}x ${item.productName}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 if (o.items.length > 2)
                   Text('+${o.items.length - 1} more items', style: small),
@@ -613,9 +625,11 @@ class _OrderDetails extends ConsumerWidget {
         const Divider(height: 16),
         for (final item in o.items)
           Padding(
-            padding: const EdgeInsets.only(bottom: 3),
+            padding: const EdgeInsets.only(bottom: 6),
             child: Row(
               children: [
+                ProductThumb(item.productId, size: 44),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     '${item.quantity}x ${item.productName}',

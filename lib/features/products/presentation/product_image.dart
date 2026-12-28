@@ -1,8 +1,34 @@
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/app_config.dart';
+import '../data/products_repository.dart';
+
+/// Small square photo for an order or cart line. Orders only carry the product
+/// id, so the photo comes from the product list the app already loads.
+class ProductThumb extends ConsumerWidget {
+  const ProductThumb(this.productId, {super.key, this.size = 40});
+
+  final int? productId;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final products = ref.watch(productsListProvider).value ?? const [];
+    final url = productId == null
+        ? ''
+        : products.where((p) => p.id == productId).firstOrNull?.imageUrl ?? '';
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size / 5),
+      child: SizedBox.square(
+        dimension: size,
+        child: ProductImage(url, cacheWidth: 160),
+      ),
+    );
+  }
+}
 
 /// Litrato ng produkto. Dalawang anyo ang ibinibigay ng server: `data:` na
 /// base64 (in-upload ng may-ari) at landas o link (hal. `/img/halimbawa/…`).

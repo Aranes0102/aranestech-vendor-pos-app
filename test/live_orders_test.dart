@@ -2,9 +2,15 @@ import 'package:aranestech_vendor_pos/features/orders/data/orders_repository.dar
 import 'package:aranestech_vendor_pos/features/orders/domain/order_models.dart';
 import 'package:aranestech_vendor_pos/features/orders/presentation/live_orders_screen.dart';
 import 'package:aranestech_vendor_pos/features/orders/presentation/orders_controller.dart';
+import 'package:aranestech_vendor_pos/features/products/data/products_repository.dart';
+import 'package:aranestech_vendor_pos/features/products/domain/product_models.dart';
+import 'package:aranestech_vendor_pos/features/products/presentation/product_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+const _png =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 class FakeRepo implements OrdersRepository {
   FakeRepo(this.status);
@@ -25,7 +31,12 @@ class FakeRepo implements OrdersRepository {
     'created_at': '2026-12-20 03:15:00',
     'items': [
       for (var i = 1; i <= id; i++)
-        {'product_name': 'Item $i', 'quantity': i, 'unit_price': '10.00'},
+        {
+          'product_id': i,
+          'product_name': 'Item $i',
+          'quantity': i,
+          'unit_price': '10.00',
+        },
     ],
   });
 
@@ -77,6 +88,11 @@ Future<void> pumpBoard(
     ProviderScope(
       overrides: [
         ordersRepositoryProvider.overrideWithValue(repo),
+        productsListProvider.overrideWith(
+          (ref) async => [
+            PosProduct.fromJson({'id': 1, 'name': 'Item 1', 'image_url': _png}),
+          ],
+        ),
         ordersControllerProvider.overrideWith(TestOrders.new),
       ],
       child: const MaterialApp(home: Scaffold(body: LiveOrdersScreen())),
@@ -148,6 +164,19 @@ void main() {
     await t.pumpAndSettle();
     expect(repo.status[3], 'cancelled');
     expect(find.text('3x Item 3'), findsNothing);
+  });
+
+  testWidgets('items show the product photo, or an icon without one', (
+    t,
+  ) async {
+    await pumpBoard(t, FakeRepo({2: 'pending'}));
+    final urls = t
+        .widgetList<ProductImage>(find.byType(ProductImage))
+        .map((w) => w.url);
+    expect(urls, [_png, '']);
+    await t.tap(find.text('ORD-2'));
+    await t.pumpAndSettle();
+    expect(find.byType(ProductImage), findsNWidgets(4));
   });
 
   testWidgets('history uses the date filter', (t) async {
