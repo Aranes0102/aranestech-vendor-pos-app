@@ -8,7 +8,7 @@ on:
       release_version:
         description: 'Bersyon ng APK na ipa-patch'
         required: true
-        default: '1.1.0+2'
+        default: '1.2.0+3'
         type: string
       track:
         description: 'stable = lahat ng gumagamit; staging = pagsubok muna'
@@ -40,12 +40,8 @@ jobs:
           umask 077
           K="$RUNNER_TEMP/private.pem"
           printf '%s\n' "$SHOREBIRD_PRIVATE_KEY" | tr -d '\r' > "$K"
-          openssl rsa -in "$K" -pubout -out "$RUNNER_TEMP/public.pem"
           # Tinatanggihan ng telepono ang patch na iba ang key sa nasa APK.
-          curl -fsS https://shop.aranestech.com/downloads/aranestech-vendor-pos.apk -o "$RUNNER_TEMP/live.apk"
-          NASA_APK="$(unzip -p "$RUNNER_TEMP/live.apk" assets/flutter_assets/shorebird.yaml | sed -n 's/^patch_public_key: *//p' | tr -d '\r')"
-          ATIN="$(openssl rsa -in "$K" -RSAPublicKey_out -outform DER 2>/dev/null | base64 -w 0)"
-          [ "$NASA_APK" = "$ATIN" ] || { echo "::error::Hindi ito ang private key na katugma ng naka-publish na APK."; exit 1; }
+          openssl rsa -in "$K" -pubout | cmp -s - <(tr -d "\r" < shorebird-public.pem) || { echo "::error::Hindi ito ang private key na katugma ng APK."; exit 1; }
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 -d > android/release.jks
           printf '%s\n' "$ANDROID_KEY_PROPERTIES" | tr -d '\r' | sed 's|^storeFile=.*|storeFile=release.jks|' > android/key.properties
 
@@ -67,7 +63,7 @@ jobs:
           shorebird patch android \
             --release-version="$RELEASE_VERSION" \
             --track="$TRACK" \
-            --public-key-path="$RUNNER_TEMP/public.pem" \
+            --public-key-path="shorebird-public.pem" \
             --private-key-path="$RUNNER_TEMP/private.pem"
 
       - name: Burahin ang mga key

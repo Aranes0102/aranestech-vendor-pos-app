@@ -1,0 +1,69 @@
+name: Shorebird Release
+
+# Gumagawa ng bagong APK mula sa bersyon sa pubspec.yaml. Hindi nito
+# pinapalitan ang APK sa shop; nasa Artifacts ng run ang resulta.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Sertipiko ng release.jks; hihinto kapag ibang keystore ang nagamit.
+      CERT_SHA256: b737330bbdd39b29c0ae72fd4e5e34570e6c7ba4e1ee539261d8ef93459861f7
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Suriin ang secrets at ihanda ang signing
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          for s in SHOREBIRD_TOKEN ANDROID_KEYSTORE_BASE64 ANDROID_KEY_PROPERTIES; do
+            [ -n "${!s}" ] || { echo "::error::Kulang ang secret na $s."; exit 1; }
+          done
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 -d > android/release.jks
+          printf '%s\n' "$ANDROID_KEY_PROPERTIES" | tr -d '\r' > android/key.properties
+          PW="$(sed -n 's/^storePassword=//p' android/key.properties)"
+          export PW
+          SHA="$(keytool -exportcert -keystore android/release.jks -storepass:env PW -alias aranestechpos | sha256sum | cut -d' ' -f1)"
+          [ "$SHA" = "$CERT_SHA256" ] || { echo "::error::Hindi tugma ang keystore."; exit 1; }
+
+      - uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: Gawin ang APK
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: shorebird release android --artifact apk --public-key-path=shorebird-public.pem
+
+      - name: Suriin ang pirma ng APK
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          TOOL="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$TOOL" verify --print-certs "$APK" | tee certs.txt
+          grep -q "$CERT_SHA256" certs.txt
+          unzip -p "$APK" assets/flutter_assets/shorebird.yaml | grep -q '^patch_public_key:'
+          sha256sum "$APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aranestech-vendor-pos
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+      - name: Burahin ang mga key
+        if: always()
+        run: rm -f android/release.jks android/key.properties
