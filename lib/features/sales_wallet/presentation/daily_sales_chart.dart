@@ -46,7 +46,7 @@ class _DailySalesChartState extends State<DailySalesChart> {
           border: Border.all(color: AppTheme.cardBorder),
         ),
         child: const Text(
-          'Wala pang daily sales data.',
+          'No daily sales data yet.',
           style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
         ),
       );
@@ -67,7 +67,7 @@ class _DailySalesChartState extends State<DailySalesChart> {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            '${sel.date} • Benta ${formatPeso(sel.grossSales)} · Net ${formatPeso(sel.net)} (${sel.ordersCount} orders)',
+            '${sel.date} • Sales ${formatPeso(sel.grossSales)} · Net ${formatPeso(sel.net)} (${sel.ordersCount} orders)',
             style: const TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,

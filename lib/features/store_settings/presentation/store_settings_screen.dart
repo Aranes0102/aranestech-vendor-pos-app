@@ -107,7 +107,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
       });
       ref.invalidate(storeDetailProvider);
       await ref.read(authControllerProvider.notifier).restoreSession();
-      _toast('Na-save ang Store Settings!');
+      _toast('Store Settings saved!');
     } catch (e) {
       _toast(extractApiError(e), error: true);
     } finally {
@@ -148,7 +148,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                         ),
                         const SizedBox(height: 6),
                         const Text(
-                          'I-scan para mag-order online!',
+                          'Scan to order online!',
                           style: TextStyle(
                             fontSize: 15,
                             color: Color(0xFF475569),
@@ -227,7 +227,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            d.effectiveIsOpen ? 'BUKAS NGAYON' : 'SARADO',
+                            d.effectiveIsOpen ? 'OPEN NOW' : 'CLOSED',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
@@ -272,7 +272,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                                   Clipboard.setData(
                                     ClipboardData(text: d.storeUrl),
                                   );
-                                  _toast('Nakopya ang store link!');
+                                  _toast('Store link copied!');
                                 },
                                 icon: const Icon(Icons.copy, size: 17),
                                 label: const Text('Copy Link'),
@@ -301,7 +301,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                     child: Padding(
                       padding: EdgeInsets.all(14),
                       child: Text(
-                        'Sa may-ari (Admin) lang ang pag-edit ng Store Settings.',
+                        'Only the owner (Admin) can edit Store Settings.',
                         style: TextStyle(color: Color(0xFF64748B)),
                       ),
                     ),
@@ -320,9 +320,9 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                         children: [
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('Bukas ang Tindahan'),
+                            title: const Text('Store Open'),
                             subtitle: const Text(
-                              'I-OFF kung sarado muna ang online orders.',
+                              'Turn OFF to pause online orders.',
                             ),
                             value: _isOpen,
                             onChanged: (v) => setState(() => _isOpen = v),
@@ -463,7 +463,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                           FilledButton(
                             onPressed: _saving ? null : _save,
                             child: Text(
-                              _saving ? 'Sine-save...' : 'Save Store Settings',
+                              _saving ? 'Saving...' : 'Save Store Settings',
                             ),
                           ),
                         ],

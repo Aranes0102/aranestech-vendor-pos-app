@@ -47,7 +47,7 @@ class CreditRepository {
     String remarks = '',
     bool full = false,
   }) async {
-    final res = await _api.dio.post<Map<String, dynamic>>(
+    await _api.dio.post<Map<String, dynamic>>(
       '/api/vendor/credit/accounts/$accountId/payments',
       data: {
         'amount': amount,
@@ -56,7 +56,7 @@ class CreditRepository {
         'full': full,
       },
     );
-    return (res.data ?? const {})['message']?.toString() ?? 'Naitala ang bayad.';
+    return 'Payment recorded.';
   }
 }
 

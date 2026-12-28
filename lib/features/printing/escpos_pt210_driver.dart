@@ -54,7 +54,7 @@ class EscPosPt210Driver {
     required String macAddress,
   }) async {
     if (macAddress.isEmpty) {
-      throw StateError('Pumili muna ng PT-210 Bluetooth printer sa Settings.');
+      throw StateError('Select a PT-210 Bluetooth printer in Settings first.');
     }
     var connected = await PrintBluetoothThermal.connect(
       macPrinterAddress: macAddress,
@@ -63,12 +63,12 @@ class EscPosPt210Driver {
       connected = await PrintBluetoothThermal.connectionStatus;
     }
     if (!connected) {
-      throw StateError('Hindi maka-connect sa PT-210 ($macAddress).');
+      throw StateError('Unable to connect to PT-210 ($macAddress).');
     }
     final bytes = await buildReceiptBytes(order, store, template);
     final ok = await PrintBluetoothThermal.writeBytes(bytes);
     if (!ok) {
-      throw StateError('Nabigo ang pag-print sa PT-210.');
+      throw StateError('Printing on the PT-210 failed.');
     }
     return true;
   }

@@ -70,7 +70,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
       setState(() => _pairedPt210 = list);
       if (list.isEmpty) {
         _showMsg(
-          'Walang paired Bluetooth printer. I-pair muna ang PT-210 sa Phone Settings.',
+          'No paired Bluetooth printer. Pair the PT-210 in your phone settings first.',
         );
       }
     } catch (err) {
@@ -84,7 +84,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
     final ok =
         await ref.read(printerServiceProvider).ensureBluetoothPermissions();
     if (!ok) {
-      _showMsg('Kailangan ng Bluetooth permission.', isError: true);
+      _showMsg('Bluetooth permission is required.', isError: true);
       return;
     }
     setState(() {
@@ -122,7 +122,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
     await ref
         .read(posPrefsProvider.notifier)
         .updatePrefs(current.copyWith(receiptTemplate: updatedTpl));
-    _showMsg('Na-save ang Acknowledgement Receipt template.');
+    _showMsg('Acknowledgement Receipt template saved.');
   }
 
   Future<void> _testPrint() async {
@@ -132,7 +132,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
     try {
       await _saveTemplate();
       await ref.read(printerServiceProvider).printTestReceipt(store);
-      _showMsg('Napadala ang Test Acknowledgement Receipt!');
+      _showMsg('Test Acknowledgement Receipt sent!');
     } catch (err) {
       _showMsg(err.toString(), isError: true);
     } finally {
@@ -194,14 +194,14 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                           final ok = await showDialog<bool>(
                             context: context,
                             builder: (ctx) => AlertDialog(
-                              title: const Text('Mag-Sign Out?'),
+                              title: const Text('Sign Out?'),
                               content: const Text(
-                                'Kailangan mong mag-login ulit sa susunod na gamit.',
+                                'You will need to log in again next time.',
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, false),
-                                  child: const Text('Hindi'),
+                                  child: const Text('No'),
                                 ),
                                 FilledButton(
                                   onPressed: () => Navigator.pop(ctx, true),
@@ -238,7 +238,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                       SwitchListTile(
                         title: const Text('Auto-Print Online Orders'),
                         subtitle: const Text(
-                          'Kusang mag-print ng resibo pag may bagong online order.',
+                          'Print a receipt automatically for new online orders.',
                         ),
                         value: prefs.autoPrintOnlineOrders,
                         onChanged: (v) => ref
@@ -249,7 +249,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                       SwitchListTile(
                         title: const Text('Auto-Print Counter Sale'),
                         subtitle: const Text(
-                          'Kusang mag-print pagkatapos ng Bagong Order sa counter.',
+                          'Print automatically after a new counter order.',
                         ),
                         value: prefs.autoPrintCounterSale,
                         onChanged: (v) => ref
@@ -260,7 +260,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                       SwitchListTile(
                         title: const Text('Order Sound & Vibration Alert'),
                         subtitle: const Text(
-                          'Tumunog at mag-vibrate pag may dumating na bagong order.',
+                          'Play a sound and vibrate when a new order arrives.',
                         ),
                         value: prefs.soundAlertEnabled,
                         onChanged: (v) => ref
@@ -310,7 +310,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                         if (prefs.printerMode == PosPrinterMode.pt210) ...[
                           Text(
                             prefs.pt210Mac.isEmpty
-                                ? 'Walang napiling PT-210.'
+                                ? 'No PT-210 selected.'
                                 : 'Saved: ${prefs.pt210Name} (${prefs.pt210Mac})',
                             style: const TextStyle(fontSize: 13),
                           ),
@@ -320,8 +320,8 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                             icon: const Icon(Icons.bluetooth_searching),
                             label: Text(
                               _scanningPt210
-                                  ? 'Nag-sscan...'
-                                  : 'Hanapin ang Paired PT-210',
+                                  ? 'Scanning...'
+                                  : 'Find Paired PT-210',
                             ),
                           ),
                           for (final d in _pairedPt210)
@@ -345,14 +345,14 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                                         pt210Name: d.name,
                                       ),
                                     );
-                                _showMsg('Napili: ${d.name}');
+                                _showMsg('Selected: ${d.name}');
                               },
                             ),
                         ] else if (prefs.printerMode ==
                             PosPrinterMode.funprint) ...[
                           Text(
                             prefs.funPrintDeviceId.isEmpty
-                                ? 'Walang napiling Fun Print BLE.'
+                                ? 'No Fun Print BLE selected.'
                                 : 'Saved: ${prefs.funPrintName}',
                             style: const TextStyle(fontSize: 13),
                           ),
@@ -386,7 +386,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                             icon: const Icon(Icons.bluetooth_searching),
                             label: Text(
                               _scanningBle
-                                  ? 'Nag-sscan ng BLE...'
+                                  ? 'Scanning BLE...'
                                   : 'Scan Fun Print BLE',
                             ),
                           ),
@@ -411,12 +411,12 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                                         funPrintName: d.name ?? 'Fun Print',
                                       ),
                                     );
-                                _showMsg('Napili: ${d.name ?? d.deviceId}');
+                                _showMsg('Selected: ${d.name ?? d.deviceId}');
                               },
                             ),
                         ] else
                           const Text(
-                            'Piliin ang PT-210 o Fun Print para makapag-print ng Acknowledgement Receipt.',
+                            'Select PT-210 or Fun Print to print Acknowledgement Receipts.',
                             style: TextStyle(
                               fontSize: 12.5,
                               color: Color(0xFF64748B),

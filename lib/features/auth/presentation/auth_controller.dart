@@ -80,7 +80,7 @@ class AuthController extends Notifier<AuthState> {
         await _clearLocal();
         state = const AuthState(
           status: AuthStatus.unauthenticated,
-          error: 'Nag-expire ang session. Mag-login ulit.',
+          error: 'Your session has expired. Please log in again.',
         );
       } else if (cached == null) {
         state = AuthState(
@@ -91,7 +91,7 @@ class AuthController extends Notifier<AuthState> {
       // If cached exists and error is transient/offline, stay logged in!
     } catch (err) {
       final msg = err.toString();
-      if (msg.contains('Hindi aktibo') || msg.contains('Walang nakatali')) {
+      if (msg.contains('This account is not active') || msg.contains('No store is linked')) {
         await _clearLocal();
         state = AuthState(
           status: AuthStatus.unauthenticated,
@@ -121,7 +121,7 @@ class AuthController extends Notifier<AuthState> {
     } catch (err) {
       state = AuthState(
         status: AuthStatus.unauthenticated,
-        error: extractApiError(err, fallback: 'Hindi maka-login.'),
+        error: extractApiError(err, fallback: 'Unable to log in.'),
       );
       return false;
     }

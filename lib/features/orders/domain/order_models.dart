@@ -79,7 +79,7 @@ class PosOrder {
 
   String get paymentLabel => switch (paymentMethod) {
         'cash' => 'CASH',
-        'credit' => 'UTANG',
+        'credit' => 'CREDIT',
         'gcash_qr' => 'GCASH QR',
         'maya_qr' => 'MAYA QR',
         'paymongo_gcash' => 'GCASH',
@@ -96,7 +96,7 @@ class PosOrder {
         'pending' => 'Pending',
         'preparing' => 'Preparing',
         'ready' => 'Ready',
-        'completed' => 'Tapos',
+        'completed' => 'Completed',
         'cancelled' => 'Cancelled',
         _ => orderStatus,
       };
@@ -179,14 +179,12 @@ class OrdersListResponse {
   const OrdersListResponse({
     required this.orders,
     required this.range,
-    required this.rangeLabel,
     required this.activeCount,
     this.capped = false,
   });
 
   final List<PosOrder> orders;
   final String range;
-  final String rangeLabel;
   final int activeCount;
   final bool capped;
 
@@ -203,7 +201,6 @@ class OrdersListResponse {
     return OrdersListResponse(
       orders: list,
       range: (json['range'] ?? 'today').toString(),
-      rangeLabel: (json['range_label'] ?? 'Ngayon').toString(),
       activeCount: parseInt(json['active_count']),
       capped: parseBool(json['capped']),
     );

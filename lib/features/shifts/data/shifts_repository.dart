@@ -15,21 +15,19 @@ class ShiftsRepository {
   }
 
   Future<String> timeIn({String note = ''}) async {
-    final res = await _api.dio.post<Map<String, dynamic>>(
+    await _api.dio.post<Map<String, dynamic>>(
       '/api/vendor/attendance/time-in',
       data: {'note': note.trim().isEmpty ? null : note.trim()},
     );
-    return (res.data ?? const {})['message']?.toString() ??
-        'Naitala ang Time In!';
+    return 'Time In recorded!';
   }
 
   Future<String> timeOut({String note = ''}) async {
-    final res = await _api.dio.post<Map<String, dynamic>>(
+    await _api.dio.post<Map<String, dynamic>>(
       '/api/vendor/attendance/time-out',
       data: {'note': note.trim().isEmpty ? null : note.trim()},
     );
-    return (res.data ?? const {})['message']?.toString() ??
-        'Naitala ang Time Out!';
+    return 'Time Out recorded!';
   }
 
   Future<List<AttendanceRecord>> fetchTeamAttendance() async {

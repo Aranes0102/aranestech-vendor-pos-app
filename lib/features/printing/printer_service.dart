@@ -32,7 +32,7 @@ class PrinterService {
   Future<List<BluetoothInfo>> scanPt210Paired() async {
     final ok = await ensureBluetoothPermissions();
     if (!ok) {
-      throw StateError('Kailangan ng Bluetooth permission para ma-scan ang PT-210.');
+      throw StateError('Bluetooth permission is required to scan for the PT-210.');
     }
     return _pt210.pairedDevices();
   }
@@ -40,11 +40,11 @@ class PrinterService {
   Future<void> printOrderReceipt(PosOrder order, VendorStore store) async {
     final prefs = await _ref.read(posPrefsProvider.future);
     if (!prefs.hasConfiguredPrinter) {
-      throw StateError('Mag-setup muna ng thermal printer sa Printer Settings.');
+      throw StateError('Set up a thermal printer in Printer Settings first.');
     }
     final ok = await ensureBluetoothPermissions();
     if (!ok) {
-      throw StateError('Kailangan ng Bluetooth permission para makapag-print.');
+      throw StateError('Bluetooth permission is required to print.');
     }
 
     switch (prefs.printerMode) {
@@ -64,7 +64,7 @@ class PrinterService {
           variant: prefs.funPrintVariant,
         );
       case PosPrinterMode.none:
-        throw StateError('Walang napiling printer.');
+        throw StateError('No printer selected.');
     }
   }
 

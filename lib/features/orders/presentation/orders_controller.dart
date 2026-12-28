@@ -11,12 +11,14 @@ import '../../printing/printer_service.dart';
 import '../data/orders_repository.dart';
 import '../domain/order_models.dart';
 
+/// Live = the three working rows; the others are history lists by date.
+enum OrdersView { live, completed, cancelled }
+
 class OrdersState {
   const OrdersState({
     this.orders = const [],
     this.range = 'today',
-    this.statusFilter = 'all',
-    this.rangeLabel = 'Ngayon',
+    this.view = OrdersView.live,
     this.activeCount = 0,
     this.loading = false,
     this.error,
@@ -26,19 +28,22 @@ class OrdersState {
 
   final List<PosOrder> orders;
   final String range;
-  final String statusFilter;
-  final String rangeLabel;
+  final OrdersView view;
   final int activeCount;
   final bool loading;
   final String? error;
   final String? bannerMessage;
   final bool bannerIsError;
 
+  /// Oldest first, so the next order to work on is at the front of its row.
+  List<PosOrder> withStatus(String status) =>
+      orders.where((o) => o.orderStatus == status).toList()
+        ..sort((a, b) => a.id.compareTo(b.id));
+
   OrdersState copyWith({
     List<PosOrder>? orders,
     String? range,
-    String? statusFilter,
-    String? rangeLabel,
+    OrdersView? view,
     int? activeCount,
     bool? loading,
     String? error,
@@ -50,8 +55,7 @@ class OrdersState {
     return OrdersState(
       orders: orders ?? this.orders,
       range: range ?? this.range,
-      statusFilter: statusFilter ?? this.statusFilter,
-      rangeLabel: rangeLabel ?? this.rangeLabel,
+      view: view ?? this.view,
       activeCount: activeCount ?? this.activeCount,
       loading: loading ?? this.loading,
       error: clearError ? null : (error ?? this.error),
@@ -66,6 +70,7 @@ class OrdersController extends Notifier<OrdersState> {
   StreamSubscription<PosSocketEvent>? _socketSub;
   final Set<int> _autoPrintedOrderIds = {};
   bool _initialLoaded = false;
+  int _loadSeq = 0;
 
   @override
   OrdersState build() {
@@ -84,22 +89,36 @@ class OrdersController extends Notifier<OrdersState> {
     if (!silent) {
       state = state.copyWith(loading: true, clearError: true);
     }
+    // A slower, older request must not overwrite a newer one.
+    final seq = ++_loadSeq;
+    final repo = ref.read(ordersRepositoryProvider);
     try {
-      final res = await ref.read(ordersRepositoryProvider).fetchOrders(
-            range: state.range,
-            status: state.statusFilter == 'all' ? null : state.statusFilter,
-          );
+      // Active orders are loaded for all dates, so one left over from
+      // yesterday does not disappear from the board at midnight.
+      final results = await Future.wait(
+        state.view == OrdersView.live
+            ? [
+                for (final s in const ['pending', 'preparing', 'ready'])
+                  repo.fetchOrders(range: 'all', status: s),
+              ]
+            : [repo.fetchOrders(range: state.range, status: state.view.name)],
+      );
+      if (seq != _loadSeq) return;
       state = state.copyWith(
-        orders: res.orders,
-        rangeLabel: res.rangeLabel,
-        activeCount: res.activeCount,
+        // Keyed by id: an order can change status between the three requests.
+        orders: {
+          for (final r in results)
+            for (final o in r.orders) o.id: o,
+        }.values.toList(),
+        activeCount: results.last.activeCount,
         loading: false,
         clearError: true,
       );
     } catch (err) {
+      if (seq != _loadSeq) return;
       state = state.copyWith(
         loading: false,
-        error: extractApiError(err, fallback: 'Hindi ma-load ang mga order.'),
+        error: extractApiError(err, fallback: 'Unable to load orders.'),
       );
     }
   }
@@ -109,8 +128,9 @@ class OrdersController extends Notifier<OrdersState> {
     await loadOrders();
   }
 
-  Future<void> setStatusFilter(String status) async {
-    state = state.copyWith(statusFilter: status);
+  Future<void> setView(OrdersView view) async {
+    if (view == state.view) return;
+    state = state.copyWith(view: view, orders: const []);
     await loadOrders();
   }
 
@@ -155,9 +175,9 @@ class OrdersController extends Notifier<OrdersState> {
       HapticFeedback.heavyImpact();
     }
 
-    final numLabel = newOrder?.orderNumber ?? 'Bagong Order';
+    final numLabel = newOrder?.orderNumber ?? 'New Order';
     state = state.copyWith(
-      bannerMessage: 'May bagong order: $numLabel!',
+      bannerMessage: 'New order: $numLabel!',
       bannerIsError: false,
     );
 

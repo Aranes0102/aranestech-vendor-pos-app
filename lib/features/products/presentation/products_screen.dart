@@ -39,11 +39,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Bagong Category'),
+        title: const Text('New Category'),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Pangalan ng Category'),
+          decoration: const InputDecoration(labelText: 'Category Name'),
         ),
         actions: [
           TextButton(
@@ -52,7 +52,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Idagdag'),
+            child: const Text('Add'),
           ),
         ],
       ),
@@ -61,7 +61,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     try {
       await ref.read(productsRepositoryProvider).createCategory(name);
       _refresh();
-      _toast('Naidagdag ang category "$name".');
+      _toast('Category "$name" added.');
     } catch (e) {
       _toast(extractApiError(e), error: true);
     }
@@ -101,7 +101,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  existing == null ? 'Bagong Produkto' : 'I-edit ang Produkto',
+                  existing == null ? 'New Product' : 'Edit Product',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -110,7 +110,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 const SizedBox(height: 14),
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Pangalan'),
+                  decoration: const InputDecoration(labelText: 'Name'),
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<int?>(
@@ -119,7 +119,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   items: [
                     const DropdownMenuItem(
                       value: null,
-                      child: Text('Walang Category'),
+                      child: Text('No Category'),
                     ),
                     for (final c in categories)
                       DropdownMenuItem(value: c.id, child: Text(c.name)),
@@ -136,7 +136,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                           decimal: true,
                         ),
                         decoration: const InputDecoration(
-                          labelText: 'Presyo (₱)',
+                          labelText: 'Price (₱)',
                         ),
                       ),
                     ),
@@ -167,7 +167,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Available sa Menu'),
+                  title: const Text('Available on Menu'),
                   value: isAvailable,
                   onChanged: (v) => setSheetState(() => isAvailable = v),
                 ),
@@ -178,7 +178,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     final price = parseDouble(priceCtrl.text, fallback: -1);
                     if (name.isEmpty || price < 0) {
                       _toast(
-                        'Ilagay ang tamang pangalan at presyo.',
+                        'Enter a valid name and price.',
                         error: true,
                       );
                       return;
@@ -221,7 +221,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                       _toast(extractApiError(e), error: true);
                     }
                   },
-                  child: Text(existing == null ? 'Idagdag' : 'I-save'),
+                  child: Text(existing == null ? 'Add' : 'Save'),
                 ),
               ],
             ),
@@ -233,8 +233,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       _refresh();
       _toast(
         existing == null
-            ? 'Naidagdag ang produkto.'
-            : 'Na-update ang produkto.',
+            ? 'Product added.'
+            : 'Product updated.',
       );
     }
   }
@@ -258,7 +258,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     onChanged: (v) =>
                         setState(() => _search = v.trim().toLowerCase()),
                     decoration: const InputDecoration(
-                      hintText: 'Maghanap ng produkto...',
+                      hintText: 'Search products...',
                       prefixIcon: Icon(Icons.search),
                     ),
                   ),
@@ -266,13 +266,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
                   onPressed: _showAddCategory,
-                  tooltip: 'Bagong Category',
+                  tooltip: 'New Category',
                   icon: const Icon(Icons.create_new_folder_outlined),
                 ),
                 const SizedBox(width: 6),
                 IconButton.filled(
                   onPressed: () => _showProductForm(categories),
-                  tooltip: 'Bagong Produkto',
+                  tooltip: 'New Product',
                   icon: const Icon(Icons.add),
                 ),
               ],
@@ -287,7 +287,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: FilterChip(
-                    label: const Text('Lahat'),
+                    label: const Text('All'),
                     selected: _selectedCategoryId == null,
                     onSelected: (_) =>
                         setState(() => _selectedCategoryId = null),
@@ -332,7 +332,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 if (filtered.isEmpty) {
                   return const Center(
                     child: Text(
-                      'Walang nahanap na produkto.',
+                      'No products found.',
                       style: TextStyle(color: Color(0xFF64748B)),
                     ),
                   );
@@ -404,9 +404,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                                 final ok = await showDialog<bool>(
                                   context: context,
                                   builder: (dCtx) => AlertDialog(
-                                    title: const Text('Burahin ang produkto?'),
+                                    title: const Text('Delete this product?'),
                                     content: Text(
-                                      'Sigurado ka bang buburahin si "${p.name}"?',
+                                      'Are you sure you want to delete "${p.name}"?',
                                     ),
                                     actions: [
                                       TextButton(
@@ -420,7 +420,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                                         style: FilledButton.styleFrom(
                                           backgroundColor: AppTheme.danger,
                                         ),
-                                        child: const Text('Burahin'),
+                                        child: const Text('Delete'),
                                       ),
                                     ],
                                   ),
@@ -431,7 +431,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                                         .read(productsRepositoryProvider)
                                         .deleteProduct(p.id);
                                     _refresh();
-                                    _toast('Nabura ang "${p.name}".');
+                                    _toast('"${p.name}" deleted.');
                                   } catch (e) {
                                     _toast(extractApiError(e), error: true);
                                   }

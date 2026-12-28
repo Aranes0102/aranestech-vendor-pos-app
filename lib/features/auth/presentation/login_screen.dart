@@ -80,7 +80,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Gamitin ang Vendor o Staff account mo sa shop.aranestech.com',
+                          'Use your vendor or staff account from shop.aranestech.com',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 13,
@@ -130,7 +130,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           validator: (v) {
                             final s = (v ?? '').trim();
                             if (s.isEmpty || !s.contains('@')) {
-                              return 'Ilagay ang tamang email.';
+                              return 'Enter a valid email.';
                             }
                             return null;
                           },
@@ -155,7 +155,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           validator: (v) {
                             if ((v ?? '').isEmpty) {
-                              return 'Ilagay ang password.';
+                              return 'Enter your password.';
                             }
                             return null;
                           },
@@ -173,7 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                 )
                               : const Text(
-                                  'Mag-login',
+                                  'Log In',
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
@@ -182,7 +182,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 12),
                         const Text(
-                          'Mananatiling naka-login sa device na ito hanggang mag-Sign Out ka.',
+                          'You will stay logged in on this device until you sign out.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 11.5,

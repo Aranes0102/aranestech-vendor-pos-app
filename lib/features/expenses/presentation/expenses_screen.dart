@@ -13,11 +13,11 @@ class ExpensesScreen extends ConsumerWidget {
   const ExpensesScreen({super.key});
 
   static const _ranges = [
-    ('today', 'Ngayon'),
-    ('yesterday', 'Kahapon'),
-    ('week', '7 Araw'),
-    ('month', '30 Araw'),
-    ('all', 'Lahat'),
+    ('today', 'Today'),
+    ('yesterday', 'Yesterday'),
+    ('week', '7 Days'),
+    ('month', '30 Days'),
+    ('all', 'All'),
   ];
 
   void _toast(BuildContext context, String msg, {bool error = false}) {
@@ -64,7 +64,7 @@ class ExpensesScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  existing == null ? 'Magtala ng Gastos' : 'I-edit ang Gastos',
+                  existing == null ? 'Add Expense' : 'Edit Expense',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -75,7 +75,7 @@ class ExpensesScreen extends ConsumerWidget {
                   initialValue: categories.containsKey(category)
                       ? category
                       : categories.keys.first,
-                  decoration: const InputDecoration(labelText: 'Uri ng Gastos'),
+                  decoration: const InputDecoration(labelText: 'Expense Type'),
                   items: [
                     for (final e in categories.entries)
                       DropdownMenuItem(value: e.key, child: Text(e.value)),
@@ -88,7 +88,7 @@ class ExpensesScreen extends ConsumerWidget {
                 TextField(
                   controller: descCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'Paglalarawan (hal. Yelo, Kuryente) *',
+                    labelText: 'Description (e.g. Ice, Electricity) *',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -100,7 +100,7 @@ class ExpensesScreen extends ConsumerWidget {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(labelText: 'Halaga (₱) *'),
+                        decoration: const InputDecoration(labelText: 'Amount (₱) *'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -108,7 +108,7 @@ class ExpensesScreen extends ConsumerWidget {
                       child: TextField(
                         controller: dateCtrl,
                         decoration: const InputDecoration(
-                          labelText: 'Petsa (YYYY-MM-DD)',
+                          labelText: 'Date (YYYY-MM-DD)',
                         ),
                       ),
                     ),
@@ -126,7 +126,7 @@ class ExpensesScreen extends ConsumerWidget {
                     if (descCtrl.text.trim().isEmpty || amt <= 0) {
                       _toast(
                         context,
-                        'Ilagay ang paglalarawan at tamang halaga.',
+                        'Enter a description and a valid amount.',
                         error: true,
                       );
                       return;
@@ -163,7 +163,7 @@ class ExpensesScreen extends ConsumerWidget {
                       }
                     }
                   },
-                  child: Text(existing == null ? 'I-save ang Gastos' : 'I-update'),
+                  child: Text(existing == null ? 'Save Expense' : 'Update'),
                 ),
               ],
             ),
@@ -177,7 +177,7 @@ class ExpensesScreen extends ConsumerWidget {
       if (context.mounted) {
         _toast(
           context,
-          existing == null ? 'Naitala ang gastos!' : 'Na-update ang gastos!',
+          existing == null ? 'Expense recorded!' : 'Expense updated!',
         );
       }
     }
@@ -189,7 +189,7 @@ class ExpensesScreen extends ConsumerWidget {
     final async = ref.watch(expensesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Gastos (Expenses)')),
+      appBar: AppBar(title: const Text('Expenses')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           final cats =
@@ -197,7 +197,7 @@ class ExpensesScreen extends ConsumerWidget {
           _showExpenseForm(context, ref, cats);
         },
         icon: const Icon(Icons.add),
-        label: const Text('Magtala'),
+        label: const Text('Add Expense'),
       ),
       body: Column(
         children: [
@@ -238,7 +238,7 @@ class ExpensesScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Kabuuang Gastos (${ov.rangeLabel})',
+                              'Total Expenses',
                               style: const TextStyle(
                                 color: Color(0xFF94A3B8),
                                 fontSize: 12,
@@ -289,7 +289,7 @@ class ExpensesScreen extends ConsumerWidget {
                         padding: EdgeInsets.all(24),
                         child: Center(
                           child: Text(
-                            'Walang naitalang gastos sa panahong ito.',
+                            'No expenses recorded for this period.',
                             style: TextStyle(color: Color(0xFF64748B)),
                           ),
                         ),
@@ -334,8 +334,8 @@ class ExpensesScreen extends ConsumerWidget {
                                     final ok = await showDialog<bool>(
                                       context: context,
                                       builder: (dCtx) => AlertDialog(
-                                        title: const Text('Burahin ang gastos?'),
-                                        content: Text('Burahin "${x.description}"?'),
+                                        title: const Text('Delete this expense?'),
+                                        content: Text('Delete "${x.description}"?'),
                                         actions: [
                                           TextButton(
                                             onPressed: () =>
@@ -348,7 +348,7 @@ class ExpensesScreen extends ConsumerWidget {
                                             style: FilledButton.styleFrom(
                                               backgroundColor: AppTheme.danger,
                                             ),
-                                            child: const Text('Burahin'),
+                                            child: const Text('Delete'),
                                           ),
                                         ],
                                       ),
@@ -361,7 +361,7 @@ class ExpensesScreen extends ConsumerWidget {
                                         ref.invalidate(expensesProvider);
                                         ref.invalidate(vendorAnalyticsProvider);
                                         if (context.mounted) {
-                                          _toast(context, 'Nabura ang gastos.');
+                                          _toast(context, 'Expense deleted.');
                                         }
                                       } catch (e) {
                                         if (context.mounted) {

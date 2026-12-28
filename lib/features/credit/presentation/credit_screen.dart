@@ -36,14 +36,14 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Bagong Suki sa Lista'),
+        title: const Text('New Credit Customer'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Pangalan *'),
+                decoration: const InputDecoration(labelText: 'Name *'),
               ),
               const SizedBox(height: 10),
               TextField(
@@ -56,7 +56,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 controller: openingCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
-                  labelText: 'Dating Utang (optional ₱)',
+                  labelText: 'Opening Balance (optional ₱)',
                 ),
               ),
               const SizedBox(height: 10),
@@ -64,7 +64,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 controller: limitCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
-                  labelText: 'Credit Limit (0 = walang limit)',
+                  labelText: 'Credit Limit (0 = no limit)',
                 ),
               ),
             ],
@@ -77,7 +77,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Idagdag'),
+            child: const Text('Add'),
           ),
         ],
       ),
@@ -91,7 +91,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
             creditLimit: parseDouble(limitCtrl.text),
           );
       ref.invalidate(creditOverviewProvider);
-      _toast('Nasa lista na si ${nameCtrl.text.trim()}.');
+      _toast('${nameCtrl.text.trim()} has been added.');
     } catch (e) {
       _toast(extractApiError(e), error: true);
     }
@@ -154,7 +154,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             const Text(
-                              'Natitirang Utang',
+                              'Outstanding Balance',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: Color(0xFF64748B),
@@ -182,13 +182,13 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                           await _showPaymentDialog(a);
                         },
                         icon: const Icon(Icons.payments_outlined),
-                        label: const Text('Tanggapin ang Bayad'),
+                        label: const Text('Receive Payment'),
                       ),
                     const SizedBox(height: 10),
                     const Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'History ng Utang / Bayad',
+                        'Credit / Payment History',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
@@ -201,7 +201,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               ),
               Expanded(
                 child: detail.entries.isEmpty
-                    ? const Center(child: Text('Walang history pa.'))
+                    ? const Center(child: Text('No history yet.'))
                     : ListView.separated(
                         controller: scrollCtrl,
                         padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
@@ -228,10 +228,10 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                             ),
                             title: Text(
                               e.isPayment
-                                  ? 'Bayad (${e.method.toUpperCase()})'
+                                  ? 'Payment (${e.method.toUpperCase()})'
                                   : (e.type == 'opening'
-                                      ? 'Dating Utang'
-                                      : 'Dagdag Utang'),
+                                      ? 'Opening Balance'
+                                      : 'Added Credit'),
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13.5,
@@ -285,20 +285,20 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
-          title: Text('Bayad ni ${acc.name}'),
+          title: Text('Payment from ${acc.name}'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Kabuuan: ${formatPeso(acc.balance)}',
+                  'Total: ${formatPeso(acc.balance)}',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Buong Bayad'),
+                  title: const Text('Full Payment'),
                   value: isFull,
                   onChanged: (v) {
                     setDlg(() {
@@ -312,7 +312,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     controller: amtCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Halaga (₱)'),
+                    decoration: const InputDecoration(labelText: 'Amount (₱)'),
                   ),
                   const SizedBox(height: 10),
                 ],
@@ -342,7 +342,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('I-record ang Bayad'),
+              child: const Text('Record Payment'),
             ),
           ],
         ),
@@ -351,7 +351,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     if (ok != true) return;
     final amount = isFull ? acc.balance : parseDouble(amtCtrl.text);
     if (amount <= 0) {
-      _toast('Ilagay ang tamang halaga.', error: true);
+      _toast('Enter a valid amount.', error: true);
       return;
     }
     try {
@@ -404,7 +404,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Kabuuang Utang',
+                              'Total Credit',
                               style: TextStyle(
                                 color: Color(0xFF94A3B8),
                                 fontSize: 12,
@@ -420,7 +420,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                               ),
                             ),
                             Text(
-                              '${overview.accountsWithBalance} may utang • ${overview.totalAccounts} suki',
+                              '${overview.accountsWithBalance} with balance • ${overview.totalAccounts} customers',
                               style: const TextStyle(
                                 color: Color(0xFFCBD5E1),
                                 fontSize: 12,
@@ -436,7 +436,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                           backgroundColor: AppTheme.primary,
                         ),
                         icon: const Icon(Icons.person_add_alt_1, size: 18),
-                        label: const Text('Bagong Suki'),
+                        label: const Text('New Customer'),
                       ),
                     ],
                   ),
@@ -446,7 +446,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               TextField(
                 onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
                 decoration: const InputDecoration(
-                  hintText: 'Maghanap ng suki...',
+                  hintText: 'Search customers...',
                   prefixIcon: Icon(Icons.search),
                 ),
               ),
@@ -456,7 +456,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                   padding: EdgeInsets.all(24),
                   child: Center(
                     child: Text(
-                      'Walang suki sa lista.',
+                      'No customers found.',
                       style: TextStyle(color: Color(0xFF64748B)),
                     ),
                   ),
@@ -485,7 +485,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       subtitle: Text(
-                        a.phone.isNotEmpty ? a.phone : 'Walang phone #',
+                        a.phone.isNotEmpty ? a.phone : 'No phone number',
                         style: const TextStyle(fontSize: 12),
                       ),
                       trailing: Column(

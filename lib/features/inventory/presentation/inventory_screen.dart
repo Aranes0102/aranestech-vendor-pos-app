@@ -165,9 +165,9 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                   ),
                   decoration: InputDecoration(
                     labelText: selectedType == 'physical_count'
-                        ? 'Aktwal na Bilang ($unitLabel)'
+                        ? 'Actual Count ($unitLabel)'
                         : (selectedType == 'manual_adjust'
-                            ? 'Delta (+dagdag / -bawas)'
+                            ? 'Change (+add / -deduct)'
                             : 'Quantity ($unitLabel)'),
                   ),
                 ),
@@ -183,9 +183,9 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Itala rin sa Gastos'),
+                    title: const Text('Also record as Expense'),
                     subtitle: const Text(
-                      'Kusang magdaragdag sa Expenses / Net Income.',
+                      'Automatically added to Expenses / Net Income.',
                       style: TextStyle(fontSize: 11.5),
                     ),
                     value: recordExpense,
@@ -198,8 +198,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                   decoration: InputDecoration(
                     labelText: (selectedType == 'wastage' ||
                             selectedType == 'manual_adjust')
-                        ? 'Dahilan *'
-                        : 'Dahilan / Note (optional)',
+                        ? 'Reason *'
+                        : 'Reason / Note (optional)',
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -209,13 +209,13 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                       : () async {
                           final val = parseDouble(qtyCtrl.text, fallback: double.nan);
                           if (!val.isFinite) {
-                            _toast('Ilagay ang tamang quantity.', error: true);
+                            _toast('Enter a valid quantity.', error: true);
                             return;
                           }
                           if ((selectedType == 'wastage' ||
                                   selectedType == 'manual_adjust') &&
                               reasonCtrl.text.trim().isEmpty) {
-                            _toast('Maglagay ng dahilan.', error: true);
+                            _toast('Enter a reason.', error: true);
                             return;
                           }
                           setSheet(() => busy = true);
@@ -245,7 +245,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                             _toast(extractApiError(e), error: true);
                           }
                         },
-                  child: Text(busy ? 'Sine-save...' : 'I-save ang Stock'),
+                  child: Text(busy ? 'Saving...' : 'Save Stock'),
                 ),
               ],
             ),
@@ -276,14 +276,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('Bagong Supply Item'),
+          title: const Text('New Supply Item'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Pangalan *'),
+                  decoration: const InputDecoration(labelText: 'Name *'),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
@@ -353,7 +353,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Idagdag'),
+              child: const Text('Add'),
             ),
           ],
         ),
@@ -370,7 +370,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             costPrice: parseDouble(costCtrl.text),
           );
       ref.invalidate(inventoryOverviewProvider);
-      _toast('Naidagdag ang supply "${nameCtrl.text.trim()}".');
+      _toast('Supply "${nameCtrl.text.trim()}" added.');
     } catch (e) {
       _toast(extractApiError(e), error: true);
     }
@@ -474,7 +474,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
 
   Widget _buildProducts(InventoryOverview ov) {
     if (ov.products.isEmpty) {
-      return const Center(child: Text('Walang produkto pa.'));
+      return const Center(child: Text('No products yet.'));
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
@@ -533,14 +533,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           OutlinedButton.icon(
             onPressed: () => _showAddSupply(ov.supplyCategories),
             icon: const Icon(Icons.add),
-            label: const Text('Bagong Supply Item'),
+            label: const Text('New Supply Item'),
           ),
           const SizedBox(height: 8),
         ],
         if (ov.supplies.isEmpty)
           const Padding(
             padding: EdgeInsets.all(24),
-            child: Center(child: Text('Walang supply items pa.')),
+            child: Center(child: Text('No supply items yet.')),
           )
         else
           for (final s in ov.supplies) ...[
@@ -589,8 +589,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                           final ok = await showDialog<bool>(
                             context: context,
                             builder: (dCtx) => AlertDialog(
-                              title: const Text('Burahin ang supply?'),
-                              content: Text('Burahin si "${s.name}"?'),
+                              title: const Text('Delete this supply?'),
+                              content: Text('Delete "${s.name}"?'),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(dCtx, false),
@@ -601,7 +601,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                                   style: FilledButton.styleFrom(
                                     backgroundColor: AppTheme.danger,
                                   ),
-                                  child: const Text('Burahin'),
+                                  child: const Text('Delete'),
                                 ),
                               ],
                             ),
@@ -612,7 +612,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                                   .read(inventoryRepositoryProvider)
                                   .deleteSupply(s.id);
                               ref.invalidate(inventoryOverviewProvider);
-                              _toast('Nabura ang "${s.name}".');
+                              _toast('"${s.name}" deleted.');
                             } catch (e) {
                               _toast(extractApiError(e), error: true);
                             }
@@ -636,7 +636,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       error: (e, _) => Center(child: Text(extractApiError(e))),
       data: (list) {
         if (list.isEmpty) {
-          return const Center(child: Text('Wala pang stock movements.'));
+          return const Center(child: Text('No stock movements yet.'));
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),

@@ -136,7 +136,7 @@ void main() {
 
     expect(find.text('Orders'), findsOneWidget);
     expect(find.text('Sales'), findsOneWidget);
-    expect(find.text('Utang'), findsOneWidget);
+    expect(find.text('Credit'), findsOneWidget);
     expect(find.text('Products'), findsOneWidget);
     expect(find.text('More'), findsOneWidget);
     expect(find.text('Off Duty'), findsOneWidget);
@@ -147,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Orders'), findsOneWidget);
-    expect(find.text('Utang'), findsOneWidget);
+    expect(find.text('Credit'), findsOneWidget);
     expect(find.text('Inventory'), findsOneWidget);
     expect(find.text('Shifts'), findsOneWidget);
     expect(find.text('Sales'), findsNothing);

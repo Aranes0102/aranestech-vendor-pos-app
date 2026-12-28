@@ -37,7 +37,7 @@ class SalesWalletRepository {
       },
     );
     return (res.data ?? const {})['message']?.toString() ??
-        'Naipadala ang Cash Out request!';
+        'Cash Out request sent!';
   }
 }
 

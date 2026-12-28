@@ -40,7 +40,6 @@ class ExpensesOverview {
     required this.byCategory,
     required this.categories,
     required this.range,
-    required this.rangeLabel,
   });
 
   final List<ExpenseItem> expenses;
@@ -48,15 +47,14 @@ class ExpensesOverview {
   final Map<String, double> byCategory;
   final Map<String, String> categories;
   final String range;
-  final String rangeLabel;
 
   static const defaultCategories = {
-    'paninda': 'Paninda / Stock',
-    'kuryente': 'Kuryente',
-    'tubig': 'Tubig',
-    'upa': 'Upa / Renta',
-    'sahod': 'Sahod / Allowance',
-    'iba': 'Iba pa',
+    'paninda': 'Merchandise / Stock',
+    'kuryente': 'Electricity',
+    'tubig': 'Water',
+    'upa': 'Rent',
+    'sahod': 'Salary / Allowance',
+    'iba': 'Others',
   };
 
   factory ExpensesOverview.fromJson(Map<String, dynamic> json) {
@@ -84,9 +82,8 @@ class ExpensesOverview {
       expenses: list,
       total: parseDouble(json['total']),
       byCategory: byCat,
-      categories: cats.isEmpty ? defaultCategories : cats,
+      categories: {...cats, ...defaultCategories},
       range: (json['range'] ?? 'month').toString(),
-      rangeLabel: (json['range_label'] ?? 'Buwan').toString(),
     );
   }
 }

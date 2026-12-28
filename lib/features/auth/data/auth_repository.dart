@@ -32,12 +32,12 @@ class AuthRepository {
     final userJson = body['user'];
     final vendorJson = body['vendor'];
     if (token.isEmpty || userJson is! Map) {
-      throw StateError('Hindi valid ang tugon ng server.');
+      throw StateError('Invalid response from the server.');
     }
     final user = PosUser.fromJson(Map<String, dynamic>.from(userJson));
     if (user.role != 'vendor' || vendorJson is! Map) {
       throw StateError(
-        'Para sa Store Vendor o Staff account lang ang AranesTech POS app.',
+        'The AranesTech POS app is for store vendor and staff accounts only.',
       );
     }
     final vendor = VendorStore.fromJson(Map<String, dynamic>.from(vendorJson));
@@ -53,11 +53,11 @@ class AuthRepository {
     final userJson = body['user'];
     final vendorJson = body['vendor'];
     if (userJson is! Map || vendorJson is! Map) {
-      throw StateError('Walang nakatali na tindahan sa account na ito.');
+      throw StateError('No store is linked to this account.');
     }
     final user = PosUser.fromJson(Map<String, dynamic>.from(userJson));
     if (user.role != 'vendor' || user.status != 'active') {
-      throw StateError('Hindi aktibo ang account na ito.');
+      throw StateError('This account is not active.');
     }
     return VendorSession(
       user: user,

@@ -19,7 +19,7 @@ class LoyaltyCustomer {
     return LoyaltyCustomer(
       id: parseInt(json['id']),
       customerName:
-          (json['customer_name'] ?? json['name'] ?? 'Suki').toString(),
+          (json['customer_name'] ?? json['name'] ?? 'Customer').toString(),
       phone: (json['phone'] ?? '').toString(),
       macAddress: (json['mac_address'] ?? '').toString(),
       pointsBalance: parseInt(json['points_balance']),
@@ -49,7 +49,7 @@ class LoyaltyTransaction {
   factory LoyaltyTransaction.fromJson(Map<String, dynamic> json) {
     return LoyaltyTransaction(
       id: parseInt(json['id']),
-      customerName: (json['customer_name'] ?? 'Suki').toString(),
+      customerName: (json['customer_name'] ?? 'Customer').toString(),
       phone: (json['phone'] ?? '').toString(),
       type: (json['type'] ?? '').toString(),
       points: parseInt(json['points'] ?? json['points_change']),

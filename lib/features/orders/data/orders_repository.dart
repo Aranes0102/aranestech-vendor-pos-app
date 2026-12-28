@@ -65,7 +65,7 @@ class OrdersRepository {
         : cashReceived;
     final change = parseDouble(body['change_amount']);
     return CounterOrderResult(
-      message: (body['message'] ?? 'Naidagdag ang order.').toString(),
+      message: 'Order added.',
       order: order.copyWith(
         cashReceived: cashRec,
         changeAmount: change,

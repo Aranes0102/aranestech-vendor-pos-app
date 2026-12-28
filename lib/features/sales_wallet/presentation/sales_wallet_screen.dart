@@ -77,12 +77,12 @@ class _SalesWalletScreenState extends ConsumerState<SalesWalletScreen> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     onChanged: (_) => setSheet(() {}),
-                    decoration: const InputDecoration(labelText: 'Halaga (₱)'),
+                    decoration: const InputDecoration(labelText: 'Amount (₱)'),
                   ),
                   if (amt > 0) ...[
                     const SizedBox(height: 6),
                     Text(
-                      'Matatanggap mo (bawas ${formatPeso(wallet.cashoutProcessingFee)} fee): ${formatPeso(net)}',
+                      'You will receive (less ${formatPeso(wallet.cashoutProcessingFee)} fee): ${formatPeso(net)}',
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -117,7 +117,7 @@ class _SalesWalletScreenState extends ConsumerState<SalesWalletScreen> {
                         : () async {
                             if (amt < wallet.cashoutMinimum) {
                               _toast(
-                                'Minimum cash out ay ${formatPeso(wallet.cashoutMinimum)}.',
+                                'Minimum cash out is ${formatPeso(wallet.cashoutMinimum)}.',
                                 error: true,
                               );
                               return;
@@ -125,7 +125,7 @@ class _SalesWalletScreenState extends ConsumerState<SalesWalletScreen> {
                             if (nameCtrl.text.trim().isEmpty ||
                                 numCtrl.text.trim().isEmpty) {
                               _toast(
-                                'Ilagay ang Account Name at GCash Number.',
+                                'Enter the Account Name and GCash Number.',
                                 error: true,
                               );
                               return;
@@ -148,7 +148,7 @@ class _SalesWalletScreenState extends ConsumerState<SalesWalletScreen> {
                             }
                           },
                     child: Text(
-                      submitting ? 'Ipinapadala...' : 'I-submit ang Cash Out',
+                      submitting ? 'Sending...' : 'Submit Cash Out',
                     ),
                   ),
                 ],
@@ -209,7 +209,7 @@ class _SalesWalletScreenState extends ConsumerState<SalesWalletScreen> {
               children: [
                 Expanded(
                   child: _KpiCard(
-                    label: 'Benta Ngayon',
+                    label: 'Sales Today',
                     value: formatPeso(a.todayRevenue),
                     sub: '${a.todayOrders} orders',
                     color: AppTheme.primary,
@@ -218,9 +218,9 @@ class _SalesWalletScreenState extends ConsumerState<SalesWalletScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _KpiCard(
-                    label: 'Net Ngayon',
+                    label: 'Net Today',
                     value: formatPeso(a.todayNet),
-                    sub: 'Gastos: ${formatPeso(a.todayExpenses)}',
+                    sub: 'Expenses: ${formatPeso(a.todayExpenses)}',
                     color: AppTheme.accent,
                   ),
                 ),
@@ -231,18 +231,18 @@ class _SalesWalletScreenState extends ConsumerState<SalesWalletScreen> {
               children: [
                 Expanded(
                   child: _KpiCard(
-                    label: 'Kabuuang Benta',
+                    label: 'Total Sales',
                     value: formatPeso(a.totalRevenue),
-                    sub: '${a.completedOrders}/${a.totalOrders} tapos',
+                    sub: '${a.completedOrders}/${a.totalOrders} completed',
                     color: AppTheme.slateDark,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _KpiCard(
-                    label: 'Kabuuang Net',
+                    label: 'Total Net',
                     value: formatPeso(a.netIncome),
-                    sub: 'Gastos: ${formatPeso(a.totalExpenses)}',
+                    sub: 'Expenses: ${formatPeso(a.totalExpenses)}',
                     color: AppTheme.amber,
                   ),
                 ),
@@ -427,7 +427,7 @@ class _SalesWalletScreenState extends ConsumerState<SalesWalletScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _KpiCard(
-                    label: 'Unpaid Utang',
+                    label: 'Unpaid Credit',
                     value: formatPeso(w.utangUnpaidTotal),
                     sub: 'Receivable',
                     color: AppTheme.danger,
@@ -472,7 +472,7 @@ class _SalesWalletScreenState extends ConsumerState<SalesWalletScreen> {
               const Card(
                 child: Padding(
                   padding: EdgeInsets.all(16),
-                  child: Text('Wala pang cash flow records.'),
+                  child: Text('No cash flow records yet.'),
                 ),
               )
             else

@@ -95,8 +95,8 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen> {
                         child: Text(
                           _wifiResult!.message.isEmpty
                               ? (_wifiResult!.ok
-                                  ? 'Connected ang PisoWiFi router!'
-                                  : 'Hindi maka-connect sa router.')
+                                  ? 'PisoWiFi router connected!'
+                                  : 'Unable to connect to the router.')
                               : _wifiResult!.message,
                           style: const TextStyle(
                             color: Colors.white,
@@ -114,7 +114,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen> {
               segments: const [
                 ButtonSegment(
                   value: _LoyaltyTab.customers,
-                  label: Text('Mga Suki (Points)'),
+                  label: Text('Customers (Points)'),
                 ),
                 ButtonSegment(
                   value: _LoyaltyTab.transactions,
@@ -137,7 +137,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen> {
                     return const Card(
                       child: Padding(
                         padding: EdgeInsets.all(18),
-                        child: Text('Wala pang loyalty customers.'),
+                        child: Text('No loyalty customers yet.'),
                       ),
                     );
                   }
@@ -184,7 +184,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen> {
                   return const Card(
                     child: Padding(
                       padding: EdgeInsets.all(18),
-                      child: Text('Wala pang loyalty transactions.'),
+                      child: Text('No loyalty transactions yet.'),
                     ),
                   );
                 }

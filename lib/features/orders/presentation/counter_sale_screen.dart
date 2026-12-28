@@ -73,7 +73,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Custom Item (wala sa menu)'),
+        title: const Text('Custom Item (not on menu)'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -81,7 +81,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
               controller: nameCtrl,
               autofocus: true,
               decoration: const InputDecoration(
-                labelText: 'Item (hal. Yelo, Plastic)',
+                labelText: 'Item (e.g. Ice, Plastic)',
               ),
             ),
             const SizedBox(height: 10),
@@ -93,7 +93,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(labelText: 'Presyo (₱)'),
+                    decoration: const InputDecoration(labelText: 'Price (₱)'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -116,7 +116,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Idagdag'),
+            child: const Text('Add'),
           ),
         ],
       ),
@@ -250,7 +250,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                     ),
                   const Divider(height: 18),
                   const Text(
-                    'Paraan ng Bayad',
+                    'Payment Method',
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                   const SizedBox(height: 6),
@@ -263,7 +263,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                         ('paymongo_qrph', 'QRPH'),
                         ('gcash_qr', 'GCash QR'),
                         ('maya_qr', 'Maya QR'),
-                        ('credit', 'Utang'),
+                        ('credit', 'Credit'),
                       ])
                         ChoiceChip(
                           label: Text(pm.$2),
@@ -282,7 +282,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                       ),
                       onChanged: (_) => setSheet(() {}),
                       decoration: const InputDecoration(
-                        labelText: 'Halagang Iniabot (₱)',
+                        labelText: 'Cash Received (₱)',
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -317,7 +317,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            sukli >= 0 ? 'SUKLI' : 'KULANG',
+                            sukli >= 0 ? 'CHANGE' : 'SHORT',
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               color: sukli >= 0
@@ -342,7 +342,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                       paymentMethod == 'maya_qr') ...[
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Kumpirmado na dumating ang bayad'),
+                      title: const Text('Payment received and confirmed'),
                       value: qrConfirmed,
                       onChanged: (v) => setSheet(() => qrConfirmed = v),
                     ),
@@ -350,18 +350,18 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                     DropdownButtonFormField<int?>(
                       initialValue: selectedCreditId,
                       decoration: const InputDecoration(
-                        labelText: 'Pumili ng Suki sa Lista',
+                        labelText: 'Select a Customer',
                       ),
                       items: [
                         const DropdownMenuItem(
                           value: null,
-                          child: Text('+ Bagong Pangalan'),
+                          child: Text('+ New Name'),
                         ),
                         for (final a in creditAccounts)
                           DropdownMenuItem(
                             value: a.id,
                             child: Text(
-                              '${a.name} (Utang: ${formatPeso(a.balance)})',
+                              '${a.name} (Balance: ${formatPeso(a.balance)})',
                             ),
                           ),
                       ],
@@ -372,7 +372,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                       TextField(
                         controller: creditNewNameCtrl,
                         decoration: const InputDecoration(
-                          labelText: 'Pangalan ng Suki *',
+                          labelText: 'Customer Name *',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -390,7 +390,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                     TextField(
                       controller: customerCtrl,
                       decoration: const InputDecoration(
-                        labelText: 'Pangalan ng Suki (optional)',
+                        labelText: 'Customer Name (optional)',
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -402,9 +402,9 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Naibigay na (Tapos agad)'),
+                    title: const Text('Already served (complete now)'),
                     subtitle: const Text(
-                      'Diretso sa Tapos, hindi na dadaan sa pila.',
+                      'Goes straight to Completed and skips the queue.',
                       style: TextStyle(fontSize: 11.5),
                     ),
                     value: markCompleted,
@@ -419,7 +419,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                                 parseDouble(cashCtrl.text) < _cartTotal) {
                               ScaffoldMessenger.of(ctx).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Kulang ang bayad na cash.'),
+                                  content: Text('Cash received is not enough.'),
                                   backgroundColor: AppTheme.danger,
                                 ),
                               );
@@ -431,7 +431,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                               ScaffoldMessenger.of(ctx).showSnackBar(
                                 const SnackBar(
                                   content: Text(
-                                    'Pumili o maglagay ng pangalan ng suki.',
+                                    'Select or enter a customer name.',
                                   ),
                                   backgroundColor: AppTheme.danger,
                                 ),
@@ -482,8 +482,8 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                           },
                     child: Text(
                       submitting
-                          ? 'Sine-save...'
-                          : 'I-save ang Order (${formatPeso(_cartTotal)})',
+                          ? 'Saving...'
+                          : 'Save Order (${formatPeso(_cartTotal)})',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -556,7 +556,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
               if (result.order.paymentMethod == 'cash' &&
                   result.cashReceived != null) ...[
                 const Text(
-                  'SUKLI',
+                  'CHANGE',
                   style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                 ),
                 Text(
@@ -599,7 +599,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                   if (ctx.mounted) {
                     ScaffoldMessenger.of(ctx).showSnackBar(
                       const SnackBar(
-                        content: Text('Napadala ang Acknowledgement Receipt!'),
+                        content: Text('Acknowledgement Receipt sent!'),
                       ),
                     );
                   }
@@ -615,7 +615,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                 }
               },
               icon: const Icon(Icons.print, size: 17),
-              label: const Text('Print Resibo'),
+              label: const Text('Print Receipt'),
             ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx),
@@ -634,7 +634,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bagong Order (Counter)'),
+        title: const Text('New Order (Counter)'),
         actions: [
           TextButton.icon(
             onPressed: _addCustomItem,
@@ -651,7 +651,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
               onChanged: (v) =>
                   setState(() => _search = v.trim().toLowerCase()),
               decoration: const InputDecoration(
-                hintText: 'Maghanap ng paninda...',
+                hintText: 'Search items...',
                 prefixIcon: Icon(Icons.search),
               ),
             ),
@@ -665,7 +665,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: FilterChip(
-                    label: const Text('Lahat'),
+                    label: const Text('All'),
                     selected: _catId == null,
                     onSelected: (_) => setState(() => _catId = null),
                   ),
@@ -698,7 +698,7 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                 }).toList();
                 if (available.isEmpty) {
                   return const Center(
-                    child: Text('Walang available na produkto.'),
+                    child: Text('No products available.'),
                   );
                 }
                 return GridView.builder(

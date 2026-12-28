@@ -100,7 +100,7 @@ class VendorAnalytics {
 
   static const _labels = {
     'cash': 'Cash',
-    'credit': 'Utang',
+    'credit': 'Credit',
     'gcash_qr': 'GCash QR',
     'maya_qr': 'Maya QR',
     'paymongo_gcash': 'PayMongo GCash',

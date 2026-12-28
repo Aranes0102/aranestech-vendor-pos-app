@@ -209,7 +209,7 @@ class FunPrintBleDriver {
     required FunPrintProtocolVariant variant,
   }) async {
     if (deviceId.isEmpty) {
-      throw StateError('Pumili muna ng Fun Print BLE printer sa Settings.');
+      throw StateError('Select a Fun Print BLE printer in Settings first.');
     }
     await UniversalBle.connect(
       deviceId,
@@ -255,7 +255,7 @@ class FunPrintBleDriver {
         }
       }
       if (serviceUuid == null || charUuid == null) {
-        throw StateError('Hindi mahanap ang writable BLE characteristic ng Fun Print.');
+        throw StateError('Unable to find the Fun Print writable BLE characteristic.');
       }
 
       var chunkSize = 20;

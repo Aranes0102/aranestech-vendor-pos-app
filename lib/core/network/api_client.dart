@@ -20,7 +20,7 @@ bool isAuthExpiredError(DioException err) {
   return false;
 }
 
-String extractApiError(Object err, {String fallback = 'May nangyaring error.'}) {
+String extractApiError(Object err, {String fallback = 'Something went wrong.'}) {
   if (err is DioException) {
     final data = err.response?.data;
     if (data is Map && data['error'] != null) {
@@ -29,10 +29,10 @@ String extractApiError(Object err, {String fallback = 'May nangyaring error.'}) 
     if (err.type == DioExceptionType.connectionTimeout ||
         err.type == DioExceptionType.receiveTimeout ||
         err.type == DioExceptionType.sendTimeout) {
-      return 'Mabagal o walang connection sa server. Subukan ulit.';
+      return 'The server is slow or unreachable. Please try again.';
     }
     if (err.type == DioExceptionType.connectionError) {
-      return 'Walang internet connection. I-check ang Wi-Fi o Data.';
+      return 'No internet connection. Check your Wi-Fi or mobile data.';
     }
   }
   final s = err.toString().replaceFirst('Exception: ', '').replaceFirst('Bad state: ', '');

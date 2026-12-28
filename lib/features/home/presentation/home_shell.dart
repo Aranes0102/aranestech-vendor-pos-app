@@ -31,11 +31,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isOnDuty ? 'Mag-Time Out?' : 'Mag-Time In?'),
+        title: Text(isOnDuty ? 'Time Out?' : 'Time In?'),
         content: Text(
           isOnDuty
-              ? 'Isasara nito ang kasalukuyan mong shift.'
-              : 'Itatala ang simula ng iyong duty ngayon.',
+              ? 'This will close your current shift.'
+              : 'This will record the start of your duty.',
         ),
         actions: [
           TextButton(
@@ -124,7 +124,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             const NavigationDestination(
               icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book),
-              label: 'Utang',
+              label: 'Credit',
             ),
             NavigationDestination(
               icon: Badge(
@@ -167,7 +167,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             const NavigationDestination(
               icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book),
-              label: 'Utang',
+              label: 'Credit',
             ),
             const NavigationDestination(
               icon: Icon(Icons.inventory_2_outlined),
@@ -265,7 +265,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         onPressed: () => context.push('/counter-sale'),
         icon: const Icon(Icons.add_shopping_cart),
         label: const Text(
-          'Bagong Order',
+          'New Order',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),

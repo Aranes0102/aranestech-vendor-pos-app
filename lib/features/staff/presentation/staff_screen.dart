@@ -48,7 +48,7 @@ class StaffScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  existing == null ? 'Bagong Tauhan' : 'I-edit ang Tauhan',
+                  existing == null ? 'New Staff' : 'Edit Staff',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -57,7 +57,7 @@ class StaffScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Buong Pangalan *'),
+                  decoration: const InputDecoration(labelText: 'Full Name *'),
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -93,7 +93,7 @@ class StaffScreen extends ConsumerWidget {
                   decoration: InputDecoration(
                     labelText: existing == null
                         ? 'Password (min 6 chars) *'
-                        : 'Bagong Password (optional)',
+                        : 'New Password (optional)',
                   ),
                 ),
                 if (existing != null)
@@ -107,7 +107,7 @@ class StaffScreen extends ConsumerWidget {
                 FilledButton(
                   onPressed: () async {
                     if (nameCtrl.text.trim().isEmpty) {
-                      _toast(context, 'Kailangan ang pangalan.', error: true);
+                      _toast(context, 'Name is required.', error: true);
                       return;
                     }
                     if (existing == null &&
@@ -115,7 +115,7 @@ class StaffScreen extends ConsumerWidget {
                             passCtrl.text.length < 6)) {
                       _toast(
                         context,
-                        'Kailangan ang email at password (min 6 chars).',
+                        'Email and password (min 6 chars) are required.',
                         error: true,
                       );
                       return;
@@ -152,7 +152,7 @@ class StaffScreen extends ConsumerWidget {
                       }
                     }
                   },
-                  child: Text(existing == null ? 'Idagdag' : 'I-save'),
+                  child: Text(existing == null ? 'Add' : 'Save'),
                 ),
               ],
             ),
@@ -165,7 +165,7 @@ class StaffScreen extends ConsumerWidget {
       if (context.mounted) {
         _toast(
           context,
-          existing == null ? 'Naidagdag ang tauhan!' : 'Na-update ang tauhan!',
+          existing == null ? 'Staff added!' : 'Staff updated!',
         );
       }
     }
@@ -180,7 +180,7 @@ class StaffScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showForm(context, ref),
         icon: const Icon(Icons.person_add),
-        label: const Text('Bagong Tauhan'),
+        label: const Text('New Staff'),
       ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(staffListProvider),
@@ -191,7 +191,7 @@ class StaffScreen extends ConsumerWidget {
             if (list.isEmpty) {
               return const Center(
                 child: Text(
-                  'Wala pang staff account.',
+                  'No staff accounts yet.',
                   style: TextStyle(color: Color(0xFF64748B)),
                 ),
               );

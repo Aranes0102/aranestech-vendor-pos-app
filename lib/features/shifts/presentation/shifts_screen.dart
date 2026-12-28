@@ -43,7 +43,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(currentlyOnDuty ? 'Mag-Time Out?' : 'Mag-Time In?'),
+        title: Text(currentlyOnDuty ? 'Time Out?' : 'Time In?'),
         content: TextField(
           controller: noteCtrl,
           decoration: const InputDecoration(labelText: 'Note (optional)'),
@@ -90,14 +90,14 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('Bagong Checklist Task'),
+          title: const Text('New Checklist Task'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: phase,
-                  decoration: const InputDecoration(labelText: 'Bahagi'),
+                  decoration: const InputDecoration(labelText: 'Phase'),
                   items: [
                     for (final e in _phaseLabels.entries)
                       DropdownMenuItem(value: e.key, child: Text(e.value)),
@@ -128,7 +128,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Idagdag'),
+              child: const Text('Add'),
             ),
           ],
         ),
@@ -143,7 +143,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
           );
       ref.invalidate(checklistTemplatesProvider);
       ref.invalidate(myShiftTodayProvider);
-      _toast('Naidagdag ang checklist task.');
+      _toast('Checklist task added.');
     } catch (e) {
       _toast(extractApiError(e), error: true);
     }
@@ -199,7 +199,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
                         Text(
                           isOnDuty
                               ? 'Time In: ${formatTimePh(attAsync.value?.activeSession?.timeIn)}'
-                              : 'I-tap para simulan ang shift mo.',
+                              : 'Tap to start your shift.',
                           style: const TextStyle(
                             color: Color(0xFFE2E8F0),
                             fontSize: 12,
@@ -269,7 +269,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      '${ov.totalDone} / ${ov.totalItems} tapos',
+                      '${ov.totalDone} / ${ov.totalItems} done',
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         color: AppTheme.primaryDark,
@@ -355,7 +355,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
         children: [
           const Text(
-            'Aking Attendance (14 araw)',
+            'My Attendance (14 days)',
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
           ),
           const SizedBox(height: 6),
@@ -366,7 +366,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
                 ? const Card(
                     child: Padding(
                       padding: EdgeInsets.all(14),
-                      child: Text('Wala pang attendance log.'),
+                      child: Text('No attendance logs yet.'),
                     ),
                   )
                 : Column(
@@ -412,7 +412,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
                   ? const Card(
                       child: Padding(
                         padding: EdgeInsets.all(14),
-                        child: Text('Wala pang team attendance logs.'),
+                        child: Text('No team attendance logs yet.'),
                       ),
                     )
                   : Column(
@@ -461,7 +461,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
         OutlinedButton.icon(
           onPressed: _showAddTask,
           icon: const Icon(Icons.add),
-          label: const Text('Bagong Checklist Task'),
+          label: const Text('New Checklist Task'),
         ),
         const SizedBox(height: 8),
         async.when(
@@ -494,7 +494,7 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
                               .deleteTemplate(t.id);
                           ref.invalidate(checklistTemplatesProvider);
                           ref.invalidate(myShiftTodayProvider);
-                          _toast('Nabura ang task.');
+                          _toast('Task deleted.');
                         } catch (e) {
                           _toast(extractApiError(e), error: true);
                         }

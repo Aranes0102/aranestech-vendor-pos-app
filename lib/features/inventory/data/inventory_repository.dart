@@ -37,7 +37,7 @@ class InventoryRepository {
     String reason = '',
     bool recordExpense = false,
   }) async {
-    final res = await _api.dio.post<Map<String, dynamic>>(
+    await _api.dio.post<Map<String, dynamic>>(
       '/api/vendor/inventory/adjust',
       data: {
         'item_type': itemType,
@@ -50,7 +50,7 @@ class InventoryRepository {
         'record_expense': recordExpense,
       },
     );
-    return (res.data ?? const {})['message']?.toString() ?? 'Na-update ang stock.';
+    return 'Stock updated.';
   }
 
   Future<void> createSupply({
