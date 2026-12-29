@@ -71,18 +71,7 @@ class FunPrintBleDriver {
     return crc & 0xFF;
   }
 
-  static MonoBitmap384 renderReceiptBitmap384(
-    PosOrder order,
-    VendorStore store,
-    ReceiptTemplate template,
-  ) {
-    final data = buildAcknowledgementReceipt(
-      order,
-      store,
-      template,
-      asciiOnly: true,
-    );
-
+  static MonoBitmap384 _renderLinesToBitmap384(ReceiptRenderData data) {
     var yCursor = 12;
     for (final line in data.lines) {
       yCursor += line.large ? 34 : (line.bold ? 22 : 19);
@@ -133,6 +122,40 @@ class FunPrintBleDriver {
       bytesPerRow: bytesPerRow,
       monoBytes: out,
     );
+  }
+
+  static MonoBitmap384 renderReceiptBitmap384(
+    PosOrder order,
+    VendorStore store,
+    ReceiptTemplate template,
+  ) {
+    final data = buildAcknowledgementReceipt(
+      order,
+      store,
+      template,
+      asciiOnly: true,
+    );
+    return _renderLinesToBitmap384(data);
+  }
+
+  static MonoBitmap384 renderWifiSlipBitmap384({
+    required String code,
+    required int minutes,
+    required String orderNumber,
+    required VendorStore store,
+    required ReceiptTemplate template,
+    DateTime? expiresAt,
+  }) {
+    final data = buildWifiVoucherSlip(
+      code: code,
+      minutes: minutes,
+      orderNumber: orderNumber,
+      store: store,
+      template: template,
+      expiresAt: expiresAt,
+      asciiOnly: true,
+    );
+    return _renderLinesToBitmap384(data);
   }
 
   static Uint8List _gb01Frame(int cmd, List<int> payload) {
@@ -201,12 +224,11 @@ class FunPrintBleDriver {
     return out;
   }
 
-  Future<void> printOrderReceipt(
-    PosOrder order,
-    VendorStore store,
-    ReceiptTemplate template, {
+  Future<void> _printBitmap(
+    MonoBitmap384 bmp, {
     required String deviceId,
     required FunPrintProtocolVariant variant,
+    required int feedDots,
   }) async {
     if (deviceId.isEmpty) {
       throw StateError('Select a Fun Print BLE printer in Settings first.');
@@ -266,12 +288,11 @@ class FunPrintBleDriver {
         chunkSize = 20;
       }
 
-      final bmp = renderReceiptBitmap384(order, store, template);
       final packets = encodePackets(
         bmp.monoBytes,
         bmp.heightPx,
         variant,
-        feedDots: template.funPrintFeedDots,
+        feedDots: feedDots,
       );
       for (final p in packets) {
         for (final chunk in chunkFrame(p, chunkSize)) {
@@ -292,5 +313,47 @@ class FunPrintBleDriver {
         // Ignore disconnect errors after print.
       }
     }
+  }
+
+  Future<void> printOrderReceipt(
+    PosOrder order,
+    VendorStore store,
+    ReceiptTemplate template, {
+    required String deviceId,
+    required FunPrintProtocolVariant variant,
+  }) async {
+    final bmp = renderReceiptBitmap384(order, store, template);
+    await _printBitmap(
+      bmp,
+      deviceId: deviceId,
+      variant: variant,
+      feedDots: template.funPrintFeedDots,
+    );
+  }
+
+  Future<void> printWifiVoucherSlip({
+    required String code,
+    required int minutes,
+    required String orderNumber,
+    required VendorStore store,
+    required ReceiptTemplate template,
+    required String deviceId,
+    required FunPrintProtocolVariant variant,
+    DateTime? expiresAt,
+  }) async {
+    final bmp = renderWifiSlipBitmap384(
+      code: code,
+      minutes: minutes,
+      orderNumber: orderNumber,
+      store: store,
+      template: template,
+      expiresAt: expiresAt,
+    );
+    await _printBitmap(
+      bmp,
+      deviceId: deviceId,
+      variant: variant,
+      feedDots: template.funPrintFeedDots,
+    );
   }
 }

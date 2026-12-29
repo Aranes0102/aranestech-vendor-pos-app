@@ -16,6 +16,7 @@ import '../../products/presentation/product_image.dart';
 import '../data/orders_repository.dart';
 import '../domain/order_models.dart';
 import 'orders_controller.dart';
+import 'wifi_voucher_dialog.dart';
 
 class _CartLine {
   _CartLine({
@@ -220,8 +221,9 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
                               }
                             });
                             setState(() {});
-                            if (_cart.isEmpty && ctx.mounted)
+                            if (_cart.isEmpty && ctx.mounted) {
                               Navigator.pop(ctx);
+                            }
                           },
                           icon: const Icon(
                             Icons.remove_circle_outline,
@@ -618,6 +620,12 @@ class _CounterSaleScreenState extends ConsumerState<CounterSaleScreen> {
               },
               icon: const Icon(Icons.print, size: 17),
               label: const Text('Print Receipt'),
+            ),
+          if (result.order.orderStatus != 'cancelled')
+            OutlinedButton.icon(
+              onPressed: () => showWifiVoucherDialog(ctx, ref, result.order),
+              icon: const Icon(Icons.wifi, size: 17),
+              label: const Text('Wi-Fi Voucher'),
             ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx),

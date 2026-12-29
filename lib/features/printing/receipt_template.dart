@@ -279,6 +279,56 @@ ReceiptRenderData buildAcknowledgementReceipt(
   );
 }
 
+ReceiptRenderData buildWifiVoucherSlip({
+  required String code,
+  required int minutes,
+  required String orderNumber,
+  required VendorStore store,
+  required ReceiptTemplate template,
+  DateTime? expiresAt,
+  bool asciiOnly = true,
+}) {
+  String clean(String s) => asciiOnly ? _sanitizeAscii(s) : s;
+  final storeName = clean(template.resolveStoreName(store));
+  final safeCode = clean(code.trim().toUpperCase());
+  final timeLabel = minutes >= 60 && minutes % 60 == 0
+      ? '${minutes ~/ 60} ${minutes == 60 ? 'hr' : 'hrs'} ($minutes mins)'
+      : '$minutes mins';
+
+  final lines = <ReceiptLine>[
+    ReceiptLine(storeName, bold: true, centered: true),
+    const ReceiptLine('WIFI VOUCHER SLIP', bold: true, centered: true),
+    ReceiptLine(clean('Order $orderNumber'), centered: true),
+    const ReceiptLine(_divider58mm),
+    ReceiptLine(safeCode, bold: true, centered: true, large: true),
+    ReceiptLine(clean('Time: $timeLabel'), bold: true, centered: true),
+    const ReceiptLine(_divider58mm),
+    const ReceiptLine('Connect to Store Wi-Fi, then', centered: true),
+    const ReceiptLine('redeem on WiFi Portal or Suki', centered: true),
+  ];
+
+  if (expiresAt != null) {
+    final ph = expiresAt.toUtc().add(const Duration(hours: 8));
+    final mm = ph.month.toString().padLeft(2, '0');
+    final dd = ph.day.toString().padLeft(2, '0');
+    lines.add(
+      ReceiptLine(
+        'Exp: ${ph.year}-$mm-$dd (Single-use)',
+        centered: true,
+      ),
+    );
+  } else {
+    lines.add(const ReceiptLine('Single-use only', centered: true));
+  }
+
+  return ReceiptRenderData(
+    storeName: storeName,
+    headerTitle: 'WIFI VOUCHER SLIP',
+    lines: lines,
+    feedLines: template.safeFeedLines,
+  );
+}
+
 PosOrder buildSampleReceiptOrder() {
   return PosOrder(
     id: 0,

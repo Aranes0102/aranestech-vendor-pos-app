@@ -106,6 +106,17 @@ class OrdersRepository {
     );
     return parseBool((res.data ?? const {})['bayad_na']);
   }
+
+  Future<OrderWifiVoucherResult> generateWifiVoucher(
+    int orderId, {
+    int? minutes,
+  }) async {
+    final res = await _api.dio.post<Map<String, dynamic>>(
+      '/api/vendor/orders/$orderId/wifi-voucher',
+      data: {'minutes': ?minutes},
+    );
+    return OrderWifiVoucherResult.fromJson(res.data ?? const {});
+  }
 }
 
 final ordersRepositoryProvider = Provider<OrdersRepository>((ref) {

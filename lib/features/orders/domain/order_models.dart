@@ -56,6 +56,9 @@ class PosOrder {
     this.changeAmount,
     this.createdAt,
     this.items = const [],
+    this.wifiVoucherCode,
+    this.wifiVoucherMinutes,
+    this.wifiVoucherExpiresAt,
   });
 
   final int id;
@@ -76,6 +79,11 @@ class PosOrder {
   final double? changeAmount;
   final DateTime? createdAt;
   final List<PosOrderItem> items;
+  final String? wifiVoucherCode;
+  final int? wifiVoucherMinutes;
+  final DateTime? wifiVoucherExpiresAt;
+
+  bool get hasWifiVoucher => (wifiVoucherCode ?? '').trim().isNotEmpty;
 
   String get paymentLabel => switch (paymentMethod) {
         'cash' => 'CASH',
@@ -117,6 +125,9 @@ class PosOrder {
     String? orderStatus,
     String? paymentStatus,
     List<PosOrderItem>? items,
+    String? wifiVoucherCode,
+    int? wifiVoucherMinutes,
+    DateTime? wifiVoucherExpiresAt,
   }) {
     return PosOrder(
       id: id,
@@ -137,6 +148,9 @@ class PosOrder {
       changeAmount: changeAmount ?? this.changeAmount,
       createdAt: createdAt,
       items: items ?? this.items,
+      wifiVoucherCode: wifiVoucherCode ?? this.wifiVoucherCode,
+      wifiVoucherMinutes: wifiVoucherMinutes ?? this.wifiVoucherMinutes,
+      wifiVoucherExpiresAt: wifiVoucherExpiresAt ?? this.wifiVoucherExpiresAt,
     );
   }
 
@@ -171,6 +185,46 @@ class PosOrder {
           json['change_amount'] != null ? parseDouble(json['change_amount']) : null,
       createdAt: parseDateTime(json['created_at']),
       items: items,
+      wifiVoucherCode: json['wifi_voucher_code']?.toString(),
+      wifiVoucherMinutes: json['wifi_voucher_minutes'] != null
+          ? parseInt(json['wifi_voucher_minutes'])
+          : null,
+      wifiVoucherExpiresAt: parseDateTime(json['wifi_voucher_expires_at']),
+    );
+  }
+}
+
+class OrderWifiVoucherResult {
+  const OrderWifiVoucherResult({
+    required this.code,
+    required this.minutes,
+    this.expiresAt,
+    this.routerName,
+    this.alreadyExists = false,
+    this.order,
+  });
+
+  final String code;
+  final int minutes;
+  final DateTime? expiresAt;
+  final String? routerName;
+  final bool alreadyExists;
+  final PosOrder? order;
+
+  factory OrderWifiVoucherResult.fromJson(Map<String, dynamic> json) {
+    final v = json['voucher'] is Map
+        ? Map<String, dynamic>.from(json['voucher'] as Map)
+        : const <String, dynamic>{};
+    final o = json['order'] is Map
+        ? PosOrder.fromJson(Map<String, dynamic>.from(json['order'] as Map))
+        : null;
+    return OrderWifiVoucherResult(
+      code: (v['code'] ?? '').toString(),
+      minutes: parseInt(v['minutes']),
+      expiresAt: parseDateTime(v['expires_at']),
+      routerName: v['router_name']?.toString(),
+      alreadyExists: parseBool(json['already_exists']),
+      order: o,
     );
   }
 }

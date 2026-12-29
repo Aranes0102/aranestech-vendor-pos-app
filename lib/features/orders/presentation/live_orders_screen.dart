@@ -13,6 +13,7 @@ import '../../products/presentation/product_image.dart';
 import '../data/orders_repository.dart';
 import '../domain/order_models.dart';
 import 'orders_controller.dart';
+import 'wifi_voucher_dialog.dart';
 
 const _muted = Color(0xFF64748B);
 
@@ -620,6 +621,25 @@ class _OrderDetails extends ConsumerWidget {
                 ),
               ),
             ),
+            if (o.hasWifiVoucher)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: AppTheme.primary.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Text(
+                  'Wi-Fi: ${o.wifiVoucherCode} (${o.wifiVoucherMinutes ?? 0}m)',
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.primaryDark,
+                  ),
+                ),
+              ),
           ],
         ),
         const Divider(height: 16),
@@ -700,6 +720,15 @@ class _OrderDetails extends ConsumerWidget {
               icon: const Icon(Icons.print, size: 16),
               label: const Text('Print Receipt'),
             ),
+            if (o.orderStatus != 'cancelled')
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await showWifiVoucherDialog(context, ref, o);
+                  if (context.mounted) Navigator.pop(context);
+                },
+                icon: const Icon(Icons.wifi, size: 16),
+                label: Text(o.hasWifiVoucher ? 'Reprint Wi-Fi' : 'Wi-Fi Voucher'),
+              ),
             if (o.isActive)
               TextButton(
                 onPressed: () => _cancel(context, ref),

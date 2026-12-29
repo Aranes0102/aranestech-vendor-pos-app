@@ -71,6 +71,49 @@ class PrinterService {
   Future<void> printTestReceipt(VendorStore store) {
     return printOrderReceipt(buildSampleReceiptOrder(), store);
   }
+
+  Future<void> printWifiVoucherSlip({
+    required String code,
+    required int minutes,
+    required String orderNumber,
+    required VendorStore store,
+    DateTime? expiresAt,
+  }) async {
+    final prefs = await _ref.read(posPrefsProvider.future);
+    if (!prefs.hasConfiguredPrinter) {
+      throw StateError('Set up a thermal printer in Printer Settings first.');
+    }
+    final ok = await ensureBluetoothPermissions();
+    if (!ok) {
+      throw StateError('Bluetooth permission is required to print.');
+    }
+
+    switch (prefs.printerMode) {
+      case PosPrinterMode.pt210:
+        await _pt210.printWifiVoucherSlip(
+          code: code,
+          minutes: minutes,
+          orderNumber: orderNumber,
+          store: store,
+          template: prefs.receiptTemplate,
+          macAddress: prefs.pt210Mac,
+          expiresAt: expiresAt,
+        );
+      case PosPrinterMode.funprint:
+        await _funPrint.printWifiVoucherSlip(
+          code: code,
+          minutes: minutes,
+          orderNumber: orderNumber,
+          store: store,
+          template: prefs.receiptTemplate,
+          deviceId: prefs.funPrintDeviceId,
+          variant: prefs.funPrintVariant,
+          expiresAt: expiresAt,
+        );
+      case PosPrinterMode.none:
+        throw StateError('No printer selected.');
+    }
+  }
 }
 
 final printerServiceProvider = Provider<PrinterService>((ref) {
